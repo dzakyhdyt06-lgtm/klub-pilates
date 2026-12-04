@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Klub for Pilates</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tenang, hangat, seperti resepsionis studio yang ramah
+   IDEA: kartu reservasi studio + papan jadwal di dinding studio
+   PICTURE: studio reformer pixel art yang bergerak sesuai booking asli
+   COLOUR+TYPE: warna brand Klub (krem, cokelat kakao, rose); Cormorant untuk judul, Karla untuk teks
+   LAYOUT: studio hidup di atas, jadwal + pilih reformer, lalu lokasi */
+:root{color-scheme:light dark;--bg:light-dark(#f3ebe3,#1d1512);--ink:light-dark(#3b2620,#f1e6dc);--soft:light-dark(#7a5f55,#c3ab9f);--card:light-dark(#fbf7f2,#2a1f1b);--line:light-dark(#e2d3c6,#3d2e28);--cocoa:#4a2f27;--rose:#c27f75;--rose2:light-dark(#f2d9d3,#4a2b27)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Karla,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+a{color:inherit}button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.tag{font-size:13px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px max(5vw,16px);border-bottom:1px solid var(--line)}
+.logo{font:700 28px "Cormorant Garamond",serif;text-decoration:none;letter-spacing:.5px}
+.logo small{font:500 13px Karla,sans-serif;color:var(--soft);margin-left:8px}
+nav .links{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap}
+nav .links a{text-decoration:none;font-size:15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--cocoa);color:#f6ede5;text-decoration:none;font-weight:700}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn[aria-disabled=true]{opacity:.45;pointer-events:none}
+</style>
+<nav>
+  <a class="logo" href="#top">Klub<small>for Pilates</small></a>
+  <div class="links"><a href="#jadwal">Jadwal</a><a href="#alur">Cara booking</a><a href="#lokasi">Lokasi</a></div>
+  <a class="btn" href="#jadwal">Booking kelas</a>
+</nav>
+
+<style>
+.intro{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(16px,4vw,56px);align-items:end}
+.intro h1{font-size:clamp(34px,4.6vw,52px)}
+.intro p{color:var(--soft);margin:12px 0 0;max-width:58ch}
+.chips{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px;margin-top:22px;border:1px solid var(--line);border-radius:999px;background:var(--card);width:max-content;max-width:100%}
+.chips button{flex:none;scroll-snap-align:start;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--ink);font-size:14px;white-space:nowrap}
+.chips button[aria-pressed=true]{background:var(--cocoa);color:#f6ede5;font-weight:700}
+.map{position:relative;height:clamp(400px,52vw,700px);background:#33492c;touch-action:none;cursor:grab;overflow:hidden}
+.map:active{cursor:grabbing}
+.map canvas{position:absolute;inset:0;width:100%;height:100%}
+.zoom{position:absolute;left:12px;bottom:12px;display:flex;gap:6px}
+.zoom button{width:44px;height:44px;border-radius:50%;border:0;background:#2b1d18e6;color:#f6ede5;font-size:20px;line-height:1}
+.hint{position:absolute;right:12px;bottom:14px;font-size:13px;color:#fff;background:#2b1d18b3;padding:4px 10px;border-radius:999px}
+.live{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:12px max(5vw,16px);background:var(--cocoa);color:#f6ede5;font-size:15px}
+.dot{width:8px;height:8px;border-radius:50%;background:#8fd19e;display:inline-block;margin-right:6px;animation:p 1.6s infinite}
+@keyframes p{50%{opacity:.3}}
+.live b{font-weight:700}.live .tag{color:#d9c3b8;margin-left:auto}
+@media(max-width:860px){.intro{grid-template-columns:1fr}}
+@media(max-width:600px){.hint{display:none}}
+</style>
+<section class="band" id="top" style="padding-bottom:22px"><div class="wrap">
+  <div class="intro">
+    <div>
+      <h1>Reformer pilates di Telaga Bestari, Balaraja</h1>
+      <p>Di bawah ini Klub versi pixel, gambar untuk seru-seruan dan bukan denah asli studio. Reformer yang terisi mengikuti booking sungguhan: kelas yang sedang jalan, atau kelas yang kamu pilih di jadwal.</p>
+    </div>
+    <div>
+      <a class="btn" href="#jadwal">Booking kelas</a>
+      <p class="tag" style="margin-top:10px">Soft opening 26 November 2026 · Telaga Bestari, Balaraja</p>
+    </div>
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="Lihat ruangan"></div>
+</div></section>
+<div class="map" id="map">
+  <canvas id="cv" aria-label="Denah pixel studio Klub. Reformer terisi sesuai booking kelas."></canvas>
+  <div class="zoom"><button type="button" id="zOut" aria-label="Perkecil">−</button><button type="button" id="zIn" aria-label="Perbesar">+</button><button type="button" id="zFit" aria-label="Lihat semua">⤢</button></div>
+  <div class="hint">Geser untuk melihat · ketuk reformer kosong untuk memilih</div>
+</div>
+<div class="live" id="live"><span><span class="dot"></span><b id="lvTitle">Memuat jadwal…</b></span><span id="lvSub"></span><span class="tag" id="lvMode"></span></div>
+
+<style>
+.sched{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(20px,3vw,40px);align-items:start}
+.days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;margin:18px 0}
+.days button{flex:none;scroll-snap-align:start;min-width:64px;min-height:56px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;line-height:1.15}
+.days button b{display:block;font-size:20px}
+.days button[aria-pressed=true]{background:var(--cocoa);color:#f6ede5;border-color:var(--cocoa)}
+.cls{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.cls li button{display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;gap:14px;align-items:baseline;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 6px;color:var(--ink);min-height:44px}
+.cls .t{font:600 30px "Cormorant Garamond",serif;white-space:nowrap}
+.cls .n{font-weight:700}.cls .n small{display:block;font-weight:400;color:var(--soft);font-size:14px}
+.cls .s{font-size:14px;white-space:nowrap;color:var(--soft)}
+.cls .full .s{color:var(--rose)}
+.cls button[aria-pressed=true]{background:var(--rose2)}
+.cls button:disabled{opacity:.5;cursor:default}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px;position:sticky;top:16px}
+.card h3{font-size:30px;margin-bottom:6px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+.pick button{width:48px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700}
+.pick button[aria-pressed=true]{background:var(--rose);border-color:var(--rose);color:#fff}
+.pick button:disabled{text-decoration:line-through;opacity:.4}
+label{display:block;font-size:14px;font-weight:700;margin:10px 0 4px}
+input,textarea{width:100%;font:16px Karla,sans-serif;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.sum{font-size:15px;padding:10px 12px;background:var(--rose2);border-radius:8px;margin:14px 0}
+.note{font-size:13px;color:var(--soft);margin-top:10px}
+@media(max-width:860px){.sched{grid-template-columns:1fr}.card{position:static}}
+@media(max-width:420px){.cls li button{grid-template-columns:4.2em minmax(0,1fr)}.cls .s{grid-column:2}.cls .t{font-size:26px}}
+</style>
+<section class="band" id="jadwal" style="background:var(--card)"><div class="wrap">
+  <h2 style="font-size:clamp(32px,4vw,44px)">Jadwal kelas</h2>
+  <p class="tag" id="schedNote">Jadwal contoh untuk draft. Nama kelas, jam, dan harga asli menyusul dari studio.</p>
+  <div class="days" id="days" role="group" aria-label="Pilih tanggal"></div>
+  <div class="sched">
+    <ul class="cls" id="cls"></ul>
+    <form class="card" id="form" novalidate>
+      <h3 id="fTitle">Pilih kelas dulu</h3>
+      <div class="tag" id="fSub">Ketuk salah satu jam di daftar.</div>
+      <div id="fBody" hidden>
+        <label>Reformer</label>
+        <div class="pick" id="pick" role="group" aria-label="Pilih nomor reformer"></div>
+        <label for="nm">Nama</label><input id="nm" autocomplete="name" required>
+        <label for="hp">Nomor WhatsApp</label><input id="hp" type="tel" inputmode="tel" autocomplete="tel" placeholder="08…" required>
+        <div class="sum" id="sum"></div>
+        <a class="btn" id="send" style="width:100%" target="_blank" rel="noopener" aria-disabled="true" href="#">Kirim booking lewat WhatsApp</a>
+        <p class="note" id="waNote">Pembayaran transfer manual. Admin membalas dengan nomor rekening dan konfirmasi slot.</p>
+      </div>
+    </form>
+  </div>
+</div></section>
+
+<style>
+.flow{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(20px,4vw,60px)}
+.flow ol{margin:0;padding:0;list-style:none;counter-reset:s}
+.flow li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.flow li::before{content:counter(s);font:600 30px/1 "Cormorant Garamond",serif;color:var(--rose)}
+.photos{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px;margin-top:28px}
+.ph{aspect-ratio:4/3;border:1px dashed var(--soft);border-radius:8px;display:grid;place-items:center;text-align:center;padding:16px;color:var(--soft);font-size:14px}
+.ph:last-child{aspect-ratio:3/4.5}
+@media(max-width:760px){.flow{grid-template-columns:1fr}.photos{grid-template-columns:1fr 1fr}}
+</style>
+<section class="band" id="alur"><div class="wrap flow">
+  <div>
+    <h2 style="font-size:clamp(32px,4vw,44px)">Cara booking</h2>
+    <p style="color:var(--soft)">Baru pertama kali ke reformer? Ambil kelas dasar dulu, coach akan bantu atur posisi alat.</p>
+  </div>
+  <div>
+    <ol>
+      <li><span>Pilih tanggal dan jam kelas di jadwal.</span></li>
+      <li><span>Pilih nomor reformer yang masih kosong. Yang sudah diambil orang lain tidak bisa dipilih.</span></li>
+      <li><span>Isi nama dan nomor WhatsApp, lalu kirim.</span></li>
+      <li><span>Transfer sesuai harga kelas: [ harga per kelas ]. Kirim bukti ke admin.</span></li>
+      <li><span>Datang 10 menit sebelum kelas. Pakai kaos kaki grip: [ disediakan / bawa sendiri ].</span></li>
+    </ol>
+    <div class="photos">
+      <div class="ph">[ Foto studio: DSC01526 ]<br>Kirim versi kecil (di bawah 2 MB) untuk dipasang di sini</div>
+      <div class="ph">[ Foto studio: DSC01527 ]</div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.loc{background:var(--cocoa);color:#f6ede5}
+.loc .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.loc dl{margin:0;display:grid;grid-template-columns:8em minmax(0,1fr);gap:10px 16px}
+.loc dt{color:#d9c3b8;font-size:14px}.loc dd{margin:0}
+.loc .btn{background:#f3ebe3;color:var(--cocoa)}
+footer{padding:18px max(5vw,16px);font-size:13px;color:var(--soft)}
+@media(max-width:700px){.loc .wrap{grid-template-columns:1fr}.loc dl{grid-template-columns:6.5em minmax(0,1fr)}}
+</style>
+<section class="band loc" id="lokasi"><div class="wrap">
+  <div>
+    <h2 style="font-size:clamp(32px,4vw,44px)">Move with grace, find your pace</h2>
+    <p style="color:#d9c3b8;max-width:44ch">Studio reformer di Sakura Square. Parkir di area ruko, studio [ lantai / nomor unit ].</p>
+    <a class="btn" href="https://www.instagram.com/klubforpilates/" rel="noopener">Instagram @klubforpilates</a>
+  </div>
+  <dl>
+    <dt>Alamat</dt><dd>Sakura Square, Telaga Bestari, Balaraja, Tangerang 15560</dd>
+    <dt>Jam buka</dt><dd>[ jam buka studio ]</dd>
+    <dt>WhatsApp</dt><dd id="waText">[ nomor WhatsApp admin ]</dd>
+    <dt>Harga</dt><dd>[ harga kelas grup / private / paket ]</dd>
+  </dl>
+</div></section>
+<footer>Klub for Pilates · Telaga Bestari, Balaraja</footer>
+
+<script src="config.js"></script>
+<script>
+/* cadangan kalau config.js tidak ada (misalnya saat pratinjau): mode demo */
+window.KLUB_CONFIG = window.KLUB_CONFIG || {wa:"", beds:6, holdMinutes:120, firebase:null};
+</script>
+<script>
+{
+const C = window.KLUB_CONFIG, BEDS = C.beds || 6;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---- waktu Jakarta ---- */
+function jktNow(){
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  return {date:`${p.year}-${p.month}-${p.day}`, min:+p.hour*60+ +p.minute};
+}
+function addDays(d,n){const [y,m,dd]=d.split('-').map(Number);const t=new Date(Date.UTC(y,m-1,dd+n));return t.toISOString().slice(0,10)}
+const DOW=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+const dayInfo = d => {const [y,m,dd]=d.split('-').map(Number);const t=new Date(Date.UTC(y,m-1,dd));return {dow:DOW[t.getUTCDay()],day:dd,mon:['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][m-1]}};
+const toMin = s => {const [h,m]=s.split(':').map(Number);return h*60+m};
+const hhmm = s => s.replace(':','.');
+
+/* ---- data: demo (atau Firestore bila config diisi) ---- */
+let CLASSES = [];           // {id,date,start,dur,name,level,booked:[nomor reformer]}
+const LOCAL = {};           // booking yang dikirim dari browser ini (pending)
+let MODE = 'demo';
+function rnd(seed){let x=0;for(const c of seed)x=(x*31+c.charCodeAt(0))>>>0;return()=>{x=(x*1103515245+12345)>>>0;return x/4294967296}}
+function demoSchedule(){
+  const out=[], today=jktNow().date;
+  const T=[['07:00','Reformer Basic','Pemula'],['08:30','Reformer Flow','Semua level'],['10:00','Reformer Basic','Pemula'],['16:00','Reformer Sculpt','Menengah'],['17:30','Reformer Flow','Semua level'],['19:00','Reformer Sculpt','Menengah']];
+  for(let i=0;i<7;i++){const d=addDays(today,i);for(const [s,n,l] of T){const r=rnd(d+s),k=Math.floor(r()*(BEDS+1)*(i<2?1:.6)),b=[];while(b.length<k){const v=1+Math.floor(r()*BEDS);if(!b.includes(v))b.push(v)}out.push({id:d+'_'+s.replace(':',''),date:d,start:s,dur:50,name:n,level:l,booked:b.sort((a,c)=>a-c)})}}
+  return out;
+}
+let FS=null,DB=null,HOLDS={},HOLDMIN=C.holdMinutes||120;
+async function startLive(){
+  try{
+    const v='10.14.1',app=await import(`https://www.gstatic.com/firebasejs/${v}/firebase-app.js`);FS=await import(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore.js`);
+    DB=FS.getFirestore(app.initializeApp(C.firebase));const from=jktNow().date,to=addDays(from,6);
+    FS.getDoc(FS.doc(DB,'config','settings')).then(d=>{const s=d.data()||{};if(s.holdMinutes)HOLDMIN=s.holdMinutes;if(s.price)PRICE=s.price;renderForm()}).catch(()=>{});
+    FS.onSnapshot(FS.query(FS.collection(DB,'classes'),FS.where('date','>=',from),FS.where('date','<=',to)),snap=>{
+      CLASSES=snap.docs.map(d=>({id:d.id,...d.data(),booked:[]})).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+      MODE='live';renderAll();
+    },()=>fallback());
+    FS.onSnapshot(FS.query(FS.collection(DB,'holds'),FS.where('date','>=',from)),snap=>{
+      HOLDS={};const now=Date.now();
+      for(const d of snap.docs){const x=d.data(),age=x.createdAt&&x.createdAt.toMillis?now-x.createdAt.toMillis():0;
+        if(x.status!=='paid'&&age>HOLDMIN*60000)continue;(HOLDS[x.classId]=HOLDS[x.classId]||[]).push(+x.bed);if(x.status!=='paid')PENDING[x.classId+'_'+x.bed]=1;else delete PENDING[x.classId+'_'+x.bed]}
+      if(MODE==='live'){renderClasses();renderForm();renderLive()}
+    });
+  }catch(e){fallback()}
+}
+let PRICE=null;
+function fallback(){CLASSES=demoSchedule();MODE='demo';renderAll()}
+
+/* ---- status live: kelas yang sedang jalan / berikutnya ---- */
+function taken(c){return [...new Set([...(c.booked||[]),...(HOLDS[c.id]||[]),...(LOCAL[c.id]||[])])]}
+function current(){
+  const n=jktNow(), today=CLASSES.filter(c=>c.date===n.date);
+  const now=today.find(c=>n.min>=toMin(c.start)&&n.min<toMin(c.start)+c.dur);
+  const next=CLASSES.find(c=>c.date>n.date||(c.date===n.date&&toMin(c.start)>n.min));
+  return {now,next};
+}
+let SEL=null, BED=null, DAY=null;
+function shown(){ if(SEL) return {c:SEL,kind:'sel'}; const {now,next}=current(); return now?{c:now,kind:'now'}:next?{c:next,kind:'next'}:{c:null}; }
+
+function renderLive(){
+  const {now,next}=current(), s=shown();
+  if(SEL){$('#lvTitle').textContent=`Pratinjau ${SEL.name}, ${dayInfo(SEL.date).dow} ${hhmm(SEL.start)}`;$('#lvSub').textContent=`${BEDS-taken(SEL).length} dari ${BEDS} reformer kosong`}
+  else if(now){$('#lvTitle').textContent=`Sedang berlangsung: ${now.name}`;$('#lvSub').textContent=`${taken(now).length} dari ${BEDS} reformer terisi · selesai ${hhmm(fmt(toMin(now.start)+now.dur))}`}
+  else if(next){$('#lvTitle').textContent=`Studio istirahat`;$('#lvSub').textContent=`Kelas berikutnya ${next.date===jktNow().date?'':dayInfo(next.date).dow+' '}${hhmm(next.start)}, ${taken(next).length}/${BEDS} terisi (dipratinjau di atas)`}
+  else{$('#lvTitle').textContent='Belum ada jadwal';$('#lvSub').textContent=''}
+  $('#lvMode').textContent=MODE==='demo'?'Mode demo: data contoh':'Live';
+}
+const fmt=m=>`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;
+
+/* ---- jadwal ---- */
+function renderDays(){
+  const today=jktNow().date; if(!DAY) DAY=today;
+  $('#days').innerHTML=[...Array(7)].map((_,i)=>{const d=addDays(today,i),f=dayInfo(d);return `<button type="button" data-d="${d}" aria-pressed="${d===DAY}">${i===0?'Hari ini':f.dow}<b>${f.day}</b></button>`}).join('');
+}
+function renderClasses(){
+  const n=jktNow(), list=CLASSES.filter(c=>c.date===DAY);
+  $('#cls').innerHTML=list.length?list.map(c=>{const free=BEDS-taken(c).length,past=c.date===n.date&&toMin(c.start)+10<n.min;
+    return `<li class="${free?'':'full'}"><button type="button" data-c="${esc(c.id)}" aria-pressed="${SEL&&SEL.id===c.id}" ${past||!free?'disabled':''}>
+      <span class="t">${hhmm(esc(c.start))}</span><span class="n">${esc(c.name)}<small>${esc(c.level||'')} · ${c.dur} menit</small></span>
+      <span class="s">${past?'Sudah lewat':free?`${free} reformer kosong`:'Penuh'}</span></button></li>`}).join(''):'<li class="tag" style="padding:16px 0">Belum ada kelas di tanggal ini.</li>';
+}
+function renderForm(){
+  if(!SEL){$('#fBody').hidden=true;$('#fTitle').textContent='Pilih kelas dulu';$('#fSub').textContent='Ketuk salah satu jam di daftar.';return}
+  const f=dayInfo(SEL.date),t=taken(SEL);
+  $('#fTitle').textContent=`${SEL.name}`;$('#fSub').textContent=`${f.dow}, ${f.day} ${f.mon} · ${hhmm(SEL.start)} · ${SEL.dur} menit`;
+  $('#fBody').hidden=false;
+  $('#pick').innerHTML=[...Array(BEDS)].map((_,i)=>{const n=i+1;return `<button type="button" data-p="${n}" aria-pressed="${BED===n}" ${t.includes(n)&&BED!==n?'disabled':''}>${n}</button>`}).join('');
+  updateSend();
+}
+function updateSend(){
+  const nm=$('#nm').value.trim(),hp=$('#hp').value.replace(/[^0-9+]/g,''),ok=SEL&&BED&&nm&&hp.length>=9,f=SEL&&dayInfo(SEL.date);
+  $('#sum').textContent=BED?`Reformer ${BED} · ${SEL.name} · ${f.dow} ${f.day} ${f.mon}, ${hhmm(SEL.start)}${PRICE?' · Rp'+Number(PRICE).toLocaleString('id-ID'):''}`:'Pilih nomor reformer, bisa juga lewat gambar studio di atas.';
+  const msg=`Halo Klub for Pilates, saya mau booking:\nKelas: ${SEL.name}\nTanggal: ${f.dow}, ${f.day} ${f.mon}\nJam: ${hhmm(SEL.start)}\nReformer: ${BED||'-'}\nNama: ${nm}\nWA: ${hp}`;
+  const a=$('#send');
+  if(C.wa){a.href=`https://wa.me/${C.wa}?text=${encodeURIComponent(msg)}`;a.setAttribute('aria-disabled',ok?'false':'true');$('#waNote').textContent='Pembayaran transfer manual. Admin membalas dengan nomor rekening dan konfirmasi slot.'}
+  else{a.href='#';a.setAttribute('aria-disabled',ok?'false':'true');$('#waNote').textContent='Nomor WhatsApp admin belum diisi di config.js. Booking tetap ditahan, tapi pesan WhatsApp belum bisa terkirim.'}
+}
+function renderAll(){renderDays();renderClasses();renderForm();renderLive();$('#waText').textContent=C.wa?'+'+C.wa:'[ nomor WhatsApp admin ]'}
+
+/* ---- event ---- */
+$('#days').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;DAY=b.dataset.d;renderDays();renderClasses()});
+$('#cls').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;SEL=CLASSES.find(c=>c.id===b.dataset.c);BED=null;renderClasses();renderForm();renderLive();
+  if(innerWidth<860)$('#form').scrollIntoView({behavior:'smooth',block:'start'})});
+$('#pick').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;BED=+b.dataset.p;renderForm();renderLive()});
+$('#form').addEventListener('input',updateSend);
+$('#form').addEventListener('submit',e=>e.preventDefault());
+const PENDING={};
+$('#send').addEventListener('click',async e=>{
+  if(!SEL||!BED||$('#send').getAttribute('aria-disabled')==='true')return;
+  const c=SEL,bed=BED,wa=C.wa?$('#send').href:'';if(!wa)e.preventDefault();
+  if(MODE==='live'){
+    e.preventDefault();$('#send').setAttribute('aria-disabled','true');$('#send').textContent='Menyimpan…';
+    const id=c.id+'_b'+bed,b=FS.writeBatch(DB),now=FS.serverTimestamp();
+    b.set(FS.doc(DB,'holds',id),{classId:c.id,date:c.date,bed,status:'pending',createdAt:now});
+    b.set(FS.doc(DB,'bookings',id),{classId:c.id,date:c.date,start:c.start,className:c.name,bed,name:$('#nm').value.trim().slice(0,60),phone:$('#hp').value.replace(/[^0-9+]/g,'').slice(0,20),status:'pending',source:'web',createdAt:now});
+    try{await b.commit();$('#send').textContent='Kirim booking lewat WhatsApp';showDone(c,bed,id);if(wa)location.href=wa+encodeURIComponent('\nKode: '+id)}
+    catch(err){$('#send').textContent='Kirim booking lewat WhatsApp';BED=null;renderForm();renderLive();$('#waNote').textContent='Reformer '+bed+' baru saja diambil orang lain. Pilih nomor lain ya.'}
+    return;
+  }
+  (LOCAL[c.id]=LOCAL[c.id]||[]).push(bed);PENDING[c.id+'_'+bed]=1;showDone(c,bed,'demo');
+});
+function showDone(c,bed,id){const f=dayInfo(c.date);BED=null;renderClasses();renderForm();renderLive();
+  $('#waNote').textContent=`Reformer ${bed} untuk ${c.name} ${f.dow} ${f.day} ${f.mon} ${hhmm(c.start)} sudah kami tahan${MODE==='live'?' selama '+Math.round(HOLDMIN/60*10)/10+' jam':''}. Selesaikan pembayaran lewat WhatsApp admin.${id!=='demo'?' Kode booking: '+id:''}`}
+
+/* ===== denah pixel ===== */
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};
+const W=480,H=270, cv=$('#cv'), x=cv.getContext('2d'), map=$('#map');
+const ROOMS=[
+ {id:'reformer',name:'Reformer Studio',x:60,y:30,w:190,h:96},
+ {id:'private',name:'Private Room',x:250,y:30,w:80,h:96},
+ {id:'coach',name:'Coach Corner',x:330,y:30,w:90,h:96},
+ {id:'lounge',name:'Lounge',x:60,y:126,w:110,h:96},
+ {id:'reception',name:'Reception',x:170,y:126,w:110,h:96},
+ {id:'changing',name:'Changing Room',x:280,y:126,w:80,h:96,tile:1},
+ {id:'wc',name:'Shower & WC',x:360,y:126,w:60,h:96,tile:1}];
+const RM=Object.fromEntries(ROOMS.map(r=>[r.id,r]));
+const POS=[];for(let i=0;i<BEDS;i++)POS.push({x:72+(i%3)*58,y:60+Math.floor(i/3)*30});
+const R=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(a,b,w,h)};
+const OUT=['#3b4a5c','#7a3f4c','#2f2f35','#6a7f6a','#8a6a9a','#c08a5a','#4a2f27'],TOP=['#f0e6dc','#d98f88','#ffffff','#b8c7d6','#e8c9a0','#9fb7a0','#c27f75'],SKIN=['#f1c7a5','#d9a27c','#b67d58','#f3d2b8'],HAIR=['#2a1b14','#4a2f22','#14100e','#7a4a2a'];
+const look=s=>{const r=rnd(String(s));return{o:OUT[r()*7|0],t:TOP[r()*7|0],s:SKIN[r()*4|0],h:HAIR[r()*4|0],long:r()<.6,hij:r()<.3}};
+const INI='ABCDEFGHIJKLMNPRSTWY';
+const XMAS=()=>jktNow().date.slice(5,7)==='12';
+
+/* pohon, bunga, lampu: posisi tetap */
+const G=(()=>{const r=rnd('klub-garden'),t=[],f=[];
+  const free=(px,py)=>!(px>50&&px<430&&py>20&&py<246);
+  while(t.length<34){const px=r()*W,py=r()*236+4;if(free(px,py))t.push({x:px|0,y:py|0,k:r()})}
+  while(f.length<120){const px=r()*W,py=r()*240;if(free(px,py))f.push({x:px|0,y:py|0,c:r()<.5?'#fff4e6':'#f0a9b6'})}
+  return{t:t.sort((a,b)=>a.y-b.y),f}})();
+function circle(cx,cy,rad,c){for(let dy=-rad;dy<=rad;dy++){const w=Math.round(Math.sqrt(rad*rad-dy*dy));R(cx-w,cy+dy,w*2,1,c)}}
+
+function garden(night){
+  R(0,0,W,H,night?'#33492c':'#6f9a57');
+  const r=rnd('grass');for(let i=0;i<600;i++)R(r()*W|0,r()*240|0,1,1,night?'#2b3f25':'#5f8a4c');
+  for(const f of G.f)R(f.x,f.y,1,1,night?'#9a8f88':f.c);
+  // kolam kecil + bangku
+  circle(26,150,9,'#4f7f8f');circle(26,150,7,night?'#3c6a7a':'#7fb3c0');R(22,147,3,1,'#cfe7ec');
+  for(const b of [[440,90],[440,190],[10,60]]){R(b[0],b[1],16,3,'#8a5a3c');R(b[0],b[1]+3,1,3,'#5a3b28');R(b[0]+15,b[1]+3,1,3,'#5a3b28')}
+  // trotoar + jalan setapak
+  R(0,246,W,24,'#b8aaa0');for(let i=0;i<W;i+=12)for(let j=246;j<270;j+=6)R(i+(j%12?6:0),j,1,6,'#a69890');R(0,246,W,2,'#8f827a');
+  R(214,222,22,24,'#cbbfb4');for(let j=224;j<246;j+=5)R(214,j,22,1,'#b6aa9f');
+  // pagar tanaman di depan
+  for(const [a,w] of [[56,152],[242,190]]){R(a,233,w,9,night?'#2c4426':'#4f7a3f');for(let i=0;i<w;i+=3)R(a+i,234+(i%2)*4,2,2,night?'#8f8590':['#e8a9c9','#fff4e6','#b9a6e0','#f2c14e'][(i/3|0)%4])}
+}
+function trees(night,t){
+  for(const tr of G.t){
+    R(tr.x-1,tr.y+3,3,5,'#6a4630');R(tr.x-5,tr.y+7,11,2,'#0003');
+    circle(tr.x,tr.y,5+(tr.k*2|0),night?'#25401f':'#3f7a37');circle(tr.x-1,tr.y-1,3,night?'#2f4f27':'#5c9a48');
+    if(tr.k>.6){R(tr.x+2,tr.y-3,1,1,'#fff4e6');R(tr.x-3,tr.y+1,1,1,'#f0a9b6')}
+    if(XMAS()){R(tr.x-4,tr.y-6,9,2,'#f4f6f8');R(tr.x-2,tr.y-8,5,2,'#ffffff')}
+  }
+  for(const l of [[48,70],[48,200],[434,140],[434,40],[200,250],[262,250]]){
+    if(night){x.globalAlpha=.18+.04*Math.sin(t/700);circle(l[0],l[1]-6,8,'#ffd98a');x.globalAlpha=1}
+    R(l[0],l[1]-7,1,8,'#3a3a3a');R(l[0]-1,l[1]-9,3,3,night?'#ffe3a0':'#e8e0c8');
+  }
+}
+let T_NOW=0;
+function floor(rm){
+  if(rm.tile){R(rm.x,rm.y,rm.w,rm.h,'#e6ddd2');for(let i=rm.x;i<rm.x+rm.w;i+=8)R(i,rm.y,1,rm.h,'#d6cabd');for(let j=rm.y;j<rm.y+rm.h;j+=8)R(rm.x,j,rm.w,1,'#d6cabd');return}
+  R(rm.x,rm.y,rm.w,rm.h,'#d2ab84');
+  for(let j=rm.y;j<rm.y+rm.h;j+=5){R(rm.x,j,rm.w,1,'#c29a74');const o=((j*7)%23);for(let i=rm.x+o;i<rm.x+rm.w;i+=23)R(i,j,1,5,'#bb9470')}
+  R(rm.x,rm.y,rm.w,9,'#ecdccb');R(rm.x,rm.y+9,rm.w,1,'#a8805f');
+  if(XMAS()){const cl=['#f2c14e','#e8665a','#7cc0a6','#fff7e8'];for(let i=0,px=rm.x+4;px<rm.x+rm.w-3;px+=6,i++){R(px,rm.y+2+(i%2),1,1,'#7a6a52');R(px,rm.y+3+(i%2),2,2,Math.floor(T_NOW/500+i)%3?cl[i%4]:'#8f8270')}}
+}
+function walls(){
+  const c='#3a2a24';
+  for(const rm of ROOMS){R(rm.x,rm.y,rm.w,2,c);R(rm.x,rm.y+rm.h-2,rm.w,2,c);R(rm.x,rm.y,2,rm.h,c);R(rm.x+rm.w-2,rm.y,2,rm.h,c)}
+  // pintu antar-ruang
+  const door=(a,b,w,h,rm)=>R(a,b,w,h,RM[rm].tile?'#e6ddd2':'#d2ab84');
+  door(140,124,16,4,'reformer');door(248,96,4,14,'private');door(328,96,4,14,'coach');
+  door(168,190,4,16,'reception');door(278,190,4,16,'changing');door(358,190,4,16,'wc');door(290,124,16,4,'private');
+  R(214,220,22,2,'#cbbfb4');R(213,218,1,4,'#3a2a24');R(236,218,1,4,'#3a2a24');
+}
+function xtree(px,py){R(px-1,py,3,3,'#7a4e2c');for(let i=0;i<18;i++){const w=Math.round(i*.42)+1;R(px-w,py-19+i,w*2+1,1,i%3?'#3c7d45':'#2f6b3a')}
+  [[0,-14,'#e8665a'],[-3,-9,'#f2c14e'],[3,-8,'#7cc0a6'],[-5,-4,'#e8665a'],[4,-3,'#f2c14e'],[0,-6,'#fff7e8']].forEach((o,i)=>R(px+o[0],py+o[1],1,1,Math.floor(T_NOW/330+i)%2?o[2]:'#2f6b3a'));
+  R(px,py-22,1,3,'#f2c14e');R(px-1,py-21,3,1,'#f2c14e');R(px-5,py+1,4,3,'#b5483d');R(px+2,py+1,3,3,'#3f6fa8')}
+function plant(px,py){R(px,py+4,5,4,'#b5805f');circle(px+2,py+2,3,'#5f8a5a');R(px+1,py,1,2,'#7aa86f')}
+function furniture(t){
+  // Reformer Studio: cermin melengkung + tanaman
+  for(const m of [86,146,206]){R(m,31,24,8,'#c9a15a');R(m+2,32,20,7,'#dfe9ec');R(m+4,31,16,1,'#c9a15a');R(m+4,33,2,5,'#ffffffb0')}
+  plant(64,40);plant(240,40);plant(64,112);
+  // Private: 1 reformer, kursi, jendela
+  R(262,31,30,6,'#9fc7d6');R(262,31,30,1,'#3a2a24');R(276,31,1,6,'#3a2a24');plant(318,40);R(300,108,10,8,'#c27f75');
+  // Coach Corner: meja, kursi, papan
+  R(340,32,36,8,'#2f3b33');R(342,33,32,1,'#e9e3d0');R(342,35,20,1,'#e9e3d0');R(342,37,26,1,'#e9e3d0');
+  R(352,64,46,16,'#8a5a3c');R(352,64,46,2,'#a87650');for(const cx of [356,370,384])R(cx,82,6,4,'#4a2f27');R(400,40,14,40,'#a87650');for(let j=44;j<78;j+=8)R(401,j,12,1,'#7a5137');R(403,46,3,4,'#c27f75');R(407,54,4,4,'#9fb7a0');plant(334,110);
+  // Lounge: karpet, sofa, meja
+  R(76,160,72,40,'#e9d7c4');R(80,164,64,32,'#c27f75');R(84,168,56,24,'#e9d7c4');
+  R(70,138,52,10,'#4a2f27');R(70,138,52,3,'#5e3c31');R(92,172,30,10,'#a87650');R(96,174,6,3,'#fff');plant(150,134);if(XMAS())xtree(146,212);else plant(150,206);R(126,137,30,10,'#a87650');for(let i=128;i<154;i+=5)R(i,138,3,7,['#c27f75','#9fb7a0','#e8c9a0'][i%3]);
+  // Reception: dinding logo, meja, keset
+  R(196,128,58,8,'#4a2f27');R(184,160,82,14,'#efe4d6');R(184,160,82,3,'#ffffff');R(184,172,82,2,'#c9b8a5');R(256,152,6,6,'#3a3a3a');plant(176,134);plant(268,134);plant(176,208);R(210,206,30,10,'#a87650');R(212,208,26,6,'#c9a37f');
+  // Changing: loker + bangku
+  for(let i=284;i<354;i+=10){R(i,130,9,20,'#9fb7a0');R(i,130,9,1,'#7a9580');R(i+7,138,1,2,'#3a3a3a')}R(294,176,52,6,'#a87650');
+  // WC: wastafel + bilik
+  R(366,130,48,8,'#ffffff');for(const s of [372,388,404])R(s,132,6,4,'#cfe0e6');R(364,160,1,58,'#9a8f88');R(392,160,1,58,'#9a8f88');R(370,186,14,1,'#9a8f88');R(398,186,14,1,'#9a8f88');
+}
+function reformer(px,py,busy,pend,mine,sel,t,i){
+  R(px+2,py+13,42,2,'#00000030');
+  R(px,py,42,13,'#7a5137');R(px+1,py+1,40,11,'#a87650');R(px+2,py+3,38,1,'#5a3b28');R(px+2,py+9,38,1,'#5a3b28');
+  R(px+36,py-1,2,15,'#303030');R(px+1,py+4,3,5,'#e8ddd0');
+  const off=busy&&!pend?Math.round((Math.sin(t/900+i*1.7)+1)*4):0,cx=px+5+off;
+  R(cx,py+2,13,9,'#efe4d6');R(cx,py+2,13,1,'#fff');
+  if(busy){const L=look(i+7),hip=cx+11,foot=px+35,mid=(foot-hip)/2;x.globalAlpha=pend?.45:1;
+    R(cx+1,py+4,4,4,L.s);R(cx+1,py+3,L.hij?5:4,L.hij?6:2,L.hij?'#c9a9a0':L.h);R(cx+5,py+3,6,6,L.t);if(XMAS()){R(cx,py+4,2,4,'#c8423a');R(cx-1,py+5,1,2,'#fff')}
+    R(hip,py+4,mid,4,L.o);R(hip+mid-1,py+4-Math.round(Math.max(0,8-off)/3),3,4,L.o);R(hip+mid,py+4,foot-hip-mid,4,L.o);R(foot-1,py+3,2,6,'#d97a6c');x.globalAlpha=1}
+  else if(mine){x.strokeStyle='#c27f75';x.lineWidth=1.2;x.strokeRect(px-1.5,py-1.5,45,16)}
+  else if(sel&&Math.floor(t/500)%2){x.strokeStyle='#ffffffcc';x.lineWidth=.8;x.strokeRect(px-1,py-1,44,15)}
+}
+function person(p,t){
+  const L=p.L,x0=Math.round(p.x)-4,base=Math.round(p.y),step=p.mv?Math.floor(t/160+(p.ph||0))%2:0;let y=base-15;
+  R(x0+1,base,6,1,'#0000002e');
+  if(XMAS()){R(x0+1,y+1,6,1,'#c8423a');R(x0+2,y,4,1,'#c8423a');R(x0+6,y,1,1,'#fff');R(x0+1,y+2,6,1,'#fff')}
+  const hj='#c9a9a0';
+  R(x0+1,y+3,6,1,L.hij?hj:L.h);R(x0+1,y+4,6,3,L.s);
+  if(L.hij){R(x0,y+4,1,5,hj);R(x0+7,y+4,1,5,hj);R(x0+1,y+4,1,4,hj);R(x0+6,y+4,1,4,hj);R(x0+2,y+7,4,1,hj)}
+  else if(L.long){R(x0+1,y+4,1,5,L.h);R(x0+6,y+4,1,5,L.h)}else{R(x0+1,y+4,1,2,L.h);R(x0+6,y+4,1,2,L.h)}
+  R(x0+2,y+5,1,1,'#2a211c');R(x0+5,y+5,1,1,'#2a211c');R(x0+2,y+6,1,1,'#e8787873');R(x0+5,y+6,1,1,'#e8787873');
+  if(!L.hij)R(x0+3,y+7,2,1,L.s);
+  R(x0+1,y+8,6,3,L.t);if(p.staff)R(x0+1,y+8,6,1,'#4a2f27');
+  const up=p.coach&&Math.floor(t/900)%2;
+  if(up){R(x0,y+4,1,4,L.s);R(x0+7,y+4,1,4,L.s)}else{R(x0,y+8,1,3,L.s);R(x0+7,y+8,1,3,L.s)}
+  if(p.sit){R(x0+1,y+11,6,2,L.o);R(x0+1,y+13,2,1,'#2a2a26');R(x0+5,y+13,2,1,'#2a2a26')}
+  else{R(x0+2,y+11,4,1,L.o);R(x0+2,y+12,2,step?1:2,L.o);R(x0+4,y+12,2,step?2:1,L.o);R(x0+2,y+(step?13:14),2,1,'#2a2a26');R(x0+4,y+(step?14:13),2,1,'#2a2a26')}
+}
+
+/* ---- penghuni denah (dibangun ulang saat data berubah) ---- */
+let PEOPLE=[];
+function inside(rm,r){return{x:rm.x+10+r()*(rm.w-20),y:rm.y+24+r()*(rm.h-34)}}
+function buildPeople(){
+  const s=shown(),{now,next}=current(),r=rnd('ppl'+(s.c?s.c.id:'')),P=[];
+  const add=(room,o)=>{const p={room,...inside(RM[room],r),ph:r()*6,...o};p.tx=p.x;p.ty=p.y;p.wait=r()*3000;P.push(p)};
+  add('reception',{x:224,y:156,label:'Admin',L:look('adm'),staff:1,stay:1});
+  if(s.c)add('reformer',{x:150,y:116,label:'Coach',L:look('coach'+s.c.id),staff:1,coach:1});
+  const free=['coach'];for(let i=0;i<2;i++)add('coach',{label:'Coach',L:look('c'+i),staff:1,sit:i===0,x:358+i*14,y:90,stay:i===0});
+  const soon=next&&next.date===jktNow().date&&toMin(next.start)-jktNow().min<=60?taken(next).length:1;
+  const seats=[[76,152],[90,152],[104,152],[134,182],[86,190]];
+  for(let i=0;i<Math.min(5,Math.max(1,soon));i++)add('lounge',{x:seats[i][0],y:seats[i][1],label:INI[r()*20|0]+'.',L:look('l'+i+(next?next.id:'')),sit:i<3,stay:i<3});
+  add('changing',{label:INI[r()*20|0]+'.',L:look('ch')});
+  if(r()<.6)add('private',{x:286,y:104,label:'Coach',L:look('pv'),staff:1,stay:1});
+  add('reception',{label:INI[r()*20|0]+'.',L:look('rc')});
+  PEOPLE=P;
+}
+function stepPeople(dt){
+  for(const p of PEOPLE){
+    if(p.stay)continue;
+    if(p.coach){p.x=150+Math.sin(performance.now()/2600)*60;p.mv=1;continue}
+    const dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy);
+    if(d<1){p.mv=0;p.wait-=dt;if(p.wait<0){const q=inside(RM[p.room],Math.random);p.tx=q.x;p.ty=q.y;p.wait=1500+Math.random()*4000}}
+    else{const v=Math.min(d,dt*.012);p.x+=dx/d*v;p.y+=dy/d*v;p.mv=1}
+  }
+}
+
+/* ---- kamera, zoom, geser ---- */
+let cw=0,ch=0,dpr=1;const cam={x:240,y:130,z:1},tc={x:240,y:130,z:1};let FOCUS='all';
+function fitZ(w,h){return Math.min(cw/w,ch/h)}
+function focus(id){FOCUS=id;const rm=RM[id];
+  if(rm){tc.z=Math.min(fitZ(rm.w+24,rm.h+24),4.6);tc.x=rm.x+rm.w/2;tc.y=rm.y+rm.h/2}
+  else{tc.z=cw<700?fitZ(380,250)*1.0:fitZ(W,H)*1.02;tc.x=240;tc.y=cw<700?126:H/2}
+  renderChips()}
+function clampCam(c){const hw=cw/2/c.z,hh=ch/2/c.z;c.x=hw*2>=W?W/2:Math.min(W-hw,Math.max(hw,c.x));c.y=hh*2>=H?H/2:Math.min(H-hh,Math.max(hh,c.y))}
+function resize(){const b=map.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);cw=b.width;ch=b.height;cv.width=cw*dpr;cv.height=ch*dpr;const first=!cam.set;focus(first&&cw<700?'reformer':FOCUS);if(first){Object.assign(cam,tc);cam.set=1}}
+const ro=new ResizeObserver(resize);ro.observe(map);
+const toWorld=(sx,sy)=>({x:(sx-cw/2)/cam.z+cam.x,y:(sy-ch/2)/cam.z+cam.y});
+let drag=null;
+map.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag={x:e.clientX,y:e.clientY,cx:tc.x,cy:tc.y,moved:0};map.setPointerCapture(e.pointerId)});
+map.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>5)drag.moved=1;tc.x=drag.cx-dx/cam.z;tc.y=drag.cy-dy/cam.z;clampCam(tc);Object.assign(cam,{x:tc.x,y:tc.y})});
+map.addEventListener('pointerup',e=>{if(drag&&!drag.moved){const b=map.getBoundingClientRect(),w=toWorld(e.clientX-b.left,e.clientY-b.top);
+  POS.forEach((p,i)=>{if(w.x>=p.x-2&&w.x<=p.x+44&&w.y>=p.y-2&&w.y<=p.y+15&&SEL&&!taken(SEL).includes(i+1)){BED=i+1;renderForm();renderLive()}})}drag=null});
+map.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();tc.z=Math.max(.5,Math.min(8,tc.z*(e.deltaY<0?1.15:.87)));clampCam(tc)},{passive:false});
+$('#zIn').onclick=()=>{tc.z=Math.min(8,tc.z*1.3);clampCam(tc)};$('#zOut').onclick=()=>{tc.z=Math.max(.5,tc.z/1.3);clampCam(tc)};$('#zFit').onclick=()=>focus('all');
+const CHIPS=[['all','Semua'],...ROOMS.map(r=>[r.id,r.name])];
+function renderChips(){$('#chips').innerHTML=CHIPS.map(([id,n])=>`<button type="button" data-f="${id}" aria-pressed="${FOCUS===id}">${n}</button>`).join('')}
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)focus(b.dataset.f)});
+
+/* ---- label di layar ---- */
+function tag(sx,sy,txt,bg,fg,size){x.font=`700 ${size}px Karla,sans-serif`;const w=x.measureText(txt).width+10;x.fillStyle=bg;x.beginPath();x.roundRect(sx-w/2,sy-size-4,w,size+6,(size+6)/2);x.fill();x.fillStyle=fg;x.textAlign='center';x.fillText(txt,sx,sy-1)}
+function labels(s){
+  const S=(wx,wy)=>[(wx-cam.x)*cam.z+cw/2,(wy-cam.y)*cam.z+ch/2],small=cw<700;
+  for(const rm of ROOMS){if(small&&FOCUS!=='all'&&FOCUS!==rm.id)continue;const [a,b]=S(rm.x+4,rm.y+rm.h-4);x.font='700 11px Karla,sans-serif';const w=x.measureText(rm.name).width+12;
+    if(a+w>0&&a<cw){x.fillStyle='#2b1d18d9';x.beginPath();x.roundRect(a,b-18,w,16,8);x.fill();x.fillStyle='#f6ede5';x.textAlign='left';x.fillText(rm.name,a+6,b-6)}}
+  const showP=cam.z>=1.6||!small;
+  if(showP){for(const p of PEOPLE){if(small&&FOCUS!=='all'&&FOCUS!==p.room)continue;const [a,b]=S(p.x,p.y-(p.sit?14:16));tag(a,b,p.label,p.staff?'#4a2f27':'#fffffff2',p.staff?'#f6ede5':'#2e2e29',11)}
+    if(s.c)POS.forEach((p,i)=>{const n=i+1,busy=taken(s.c).includes(n),[a,b]=S(p.x+21,p.y-2);
+      tag(a,b,busy?(PENDING[s.c.id+'_'+n]?`${n} · menunggu`:(MODE==='demo'?`${n} · ${INI[(i*7+s.c.start.length*3+s.c.date.slice(-1)*1)%20]}.`:`${n}`)):`${n} · kosong`,busy?'#fbf7f2':'#c27f75',busy?'#3b2620':'#fff',10)})}
+  const [a,b]=S(225,134.5);if(cam.z>1.6){x.font=`600 ${Math.round(5.5*cam.z)}px "Cormorant Garamond",serif`;x.fillStyle='#f3ebe3';x.textAlign='center';x.fillText('Klub',a,b)}
+}
+
+const FLAKES=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),s:Math.random()*1.5+1,v:Math.random()*.04+.03,w:Math.random()*6}));
+let last=performance.now(),PKEY='';
+function frame(t){
+  const dt=Math.max(0,t-last);last=t;T_NOW=t;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,T=reduce?0:t;
+  const k=.14;cam.x+=(tc.x-cam.x)*k;cam.y+=(tc.y-cam.y)*k;cam.z+=(tc.z-cam.z)*k;
+  const s=shown(),key=(s.c?s.c.id:'')+MODE;if(key!==PKEY){PKEY=key;buildPeople()}
+  if(!reduce)stepPeople(dt);
+  const n=jktNow().min,night=n<360||n>=1110;
+  x.setTransform(dpr,0,0,dpr,0,0);x.imageSmoothingEnabled=false;x.fillStyle=night?'#33492c':'#6f9a57';x.fillRect(0,0,cw,ch);
+  x.setTransform(dpr*cam.z,0,0,dpr*cam.z,dpr*(cw/2-cam.x*cam.z),dpr*(ch/2-cam.y*cam.z));
+  garden(night);R(58,30,368,198,'#00000040');R(56,26,368,200,'#3a2a24');ROOMS.forEach(floor);walls();furniture(T);
+  POS.forEach((p,i)=>{const n=i+1,busy=s.c&&taken(s.c).includes(n);reformer(p.x,p.y,busy,s.c&&PENDING[s.c.id+'_'+n],SEL&&BED===n,s.kind==='sel',T,i)});
+  reformer(262,66,PEOPLE.some(p=>p.room==='private'),0,0,0,T,9);
+  [...PEOPLE].sort((a,b)=>a.y-b.y).forEach(p=>person(p,T));
+  trees(night,T);
+  if(FOCUS!=='all'){x.fillStyle='#1d1512';x.globalAlpha=.42;for(const rm of ROOMS)if(rm.id!==FOCUS)x.fillRect(rm.x,rm.y,rm.w,rm.h);x.globalAlpha=1}
+  x.setTransform(dpr,0,0,dpr,0,0);
+  if(XMAS()&&!reduce){x.fillStyle='#ffffffd9';for(const f of FLAKES){f.y+=f.v*dt/1000;if(f.y>1)f.y=0;x.beginPath();x.arc((f.x+Math.sin(t/1000+f.w)*.01)*cw,f.y*ch,f.s,0,6.3);x.fill()}}
+  labels(s);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+setInterval(()=>{if(!SEL)renderLive()},30000);
+
+if(C.firebase&&C.firebase.apiKey)startLive();else fallback();
+}
+</script>
+</body>
+</html>
