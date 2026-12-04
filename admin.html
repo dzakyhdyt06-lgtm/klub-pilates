@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin Klub</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: meja resepsionis: cepat dibaca, angka dulu
+   IDEA: buku jadwal studio
+   PICTURE: grid reformer per kelas + grafik booking harian
+   COLOUR+TYPE: krem/kakao/rose Klub; Cormorant untuk judul, Karla untuk angka & teks
+   LAYOUT: tab atas, isi satu kolom lebar */
+:root{color-scheme:light dark;--bg:light-dark(#f3ebe3,#1d1512);--ink:light-dark(#3b2620,#f1e6dc);--soft:light-dark(#7a5f55,#c3ab9f);--card:light-dark(#fbf7f2,#2a1f1b);--line:light-dark(#e2d3c6,#3d2e28);--cocoa:#4a2f27;--rose:#c27f75;--paid:light-dark(#4a2f27,#e7d3c6);--pend:#d9a441}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Karla,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+button,input,select{font:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--cocoa);color:#f6ede5;font-weight:700}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+input,select{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:16px;width:100%}
+label{display:block;font-size:14px;font-weight:700;margin:10px 0 4px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+.tag{font-size:13px;color:var(--soft)}
+[hidden]{display:none!important}
+td a{color:inherit}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.box{width:min(400px,100%);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px}
+.box h1{font-size:40px;margin-bottom:6px}
+.err{color:#b3453a;font-size:14px;min-height:20px;margin-top:8px}
+</style>
+<section id="login">
+  <form class="box" id="lf" novalidate>
+    <h1>Admin Klub</h1>
+    <p class="tag" id="lmsg">Masuk untuk mengelola jadwal dan booking.</p>
+    <div id="lfields">
+      <label for="em">Email</label><input id="em" type="email" autocomplete="username">
+      <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
+      <button class="btn" style="width:100%;margin-top:16px" id="lbtn">Masuk</button>
+    </div>
+    <div class="err" id="lerr"></div>
+    <button type="button" class="btn ghost" style="width:100%;margin-top:6px" id="demoBtn">Lihat mode demo</button>
+  </form>
+</section>
+
+<style>
+#app[hidden]{display:none}
+header{background:var(--cocoa);color:#f6ede5}
+header .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:14px}
+header h1{font-size:28px}header .tag{color:#d9c3b8}
+header .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+header .btn{background:#f3ebe3;color:var(--cocoa)}
+.demo{background:var(--pend);color:#2b1d18;font-size:14px;font-weight:700;padding:6px max(4vw,16px)}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:22px}
+.tabs button{flex:none;min-height:48px;padding:0 16px;border:0;background:none;color:var(--soft);font-weight:700;border-bottom:3px solid transparent}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--rose)}
+main{padding-bottom:60px}
+</style>
+<div id="app" hidden>
+  <header><div class="wrap"><h1>Klub</h1><span class="tag" id="who"></span><div class="r"><a class="btn sm" href="./" style="display:inline-flex;align-items:center;text-decoration:none">Lihat website</a><button class="btn sm" id="out">Keluar</button></div></div></header>
+  <div class="demo" id="demoBar" hidden>Mode demo: semua angka di bawah adalah data acak, bukan booking asli. Perubahan tidak disimpan.</div>
+  <main class="wrap" style="padding-top:18px">
+    <div class="tabs" role="tablist">
+      <button role="tab" data-t="sum" aria-selected="true">Ringkasan</button>
+      <button role="tab" data-t="sch" aria-selected="false">Jadwal</button>
+      <button role="tab" data-t="bk" aria-selected="false">Booking</button>
+      <button role="tab" data-t="set" aria-selected="false">Pengaturan</button>
+    </div>
+
+<style>
+.per{display:flex;gap:6px;margin-bottom:16px}
+.per button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.per button[aria-pressed=true]{background:var(--cocoa);color:#f6ede5;border-color:var(--cocoa)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.kpi{padding:16px 18px;border-left:1px solid var(--line)}.kpi:first-child{border:0}
+.kpi .v{font:700 clamp(24px,3vw,32px)/1.1 Karla,sans-serif;white-space:nowrap}
+.kpi .d{font-size:13px;color:var(--soft)}
+.fig{position:relative;height:260px;margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.tip{position:absolute;pointer-events:none;background:var(--cocoa);color:#f6ede5;font-size:13px;padding:4px 8px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-110%)}
+@media(max-width:720px){.kpis{grid-template-columns:1fr 1fr}.kpi:nth-child(3){border-left:0}.kpi:nth-child(n+3){border-top:1px solid var(--line)}}
+</style>
+    <section data-p="sum">
+      <div class="per" id="per"><button data-n="7" aria-pressed="true">7 hari</button><button data-n="30" aria-pressed="false">30 hari</button></div>
+      <div class="kpis" id="kpis"></div>
+      <h3 style="font-size:24px;margin-top:26px">Reformer lunas per hari</h3>
+      <div class="fig" id="fig"><svg id="chart"></svg><div class="tip" id="tip" hidden></div></div>
+    </section>
+
+<style>
+.days{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px}
+.days button{flex:none;min-width:62px;min-height:52px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;line-height:1.15}
+.days button b{display:block;font-size:18px}
+.days button[aria-pressed=true]{background:var(--cocoa);color:#f6ede5}
+.cl{display:grid;grid-template-columns:5em minmax(0,1fr) auto;gap:8px 16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.cl .t{font:600 28px "Cormorant Garamond",serif}
+.grid{display:flex;flex-wrap:wrap;gap:6px;grid-column:2/4}
+.grid button{width:44px;height:44px;border-radius:8px;border:1px dashed var(--line);background:transparent;color:var(--soft);font-weight:700}
+.grid .paid{background:var(--paid);color:var(--bg);border:0}
+.grid .pend{background:var(--pend);color:#2b1d18;border:0}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--soft);margin:6px 0 4px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.addf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;gap:8px;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:20px}
+.addf label{margin-top:0}
+@media(max-width:760px){.addf{grid-template-columns:1fr 1fr}.cl{grid-template-columns:4.2em minmax(0,1fr)}.cl .acts{grid-column:1/3}.grid{grid-column:1/3}}
+</style>
+    <section data-p="sch" hidden>
+      <div class="days" id="days"></div>
+      <div class="legend"><span><i style="background:var(--paid)"></i>Lunas</span><span><i style="background:var(--pend)"></i>Menunggu bayar</span><span><i style="border:1px dashed var(--soft)"></i>Kosong, ketuk untuk booking manual</span></div>
+      <div id="cls"></div>
+      <form class="addf" id="addf">
+        <div><label for="aDate">Tanggal</label><input id="aDate" type="date" required></div>
+        <div><label for="aStart">Jam</label><input id="aStart" type="time" value="07:00" required></div>
+        <div><label for="aDur">Durasi (menit)</label><input id="aDur" type="number" value="50" min="15" max="180"></div>
+        <div><label for="aName">Nama kelas</label><input id="aName" placeholder="Reformer Basic" required></div>
+        <div><label for="aLvl">Level</label><input id="aLvl" placeholder="Pemula"></div>
+        <button class="btn">Tambah kelas</button>
+      </form>
+      <p style="margin-top:14px"><button class="btn ghost sm" id="copyDay">Salin jadwal hari ini ke 7 hari berikutnya</button> <span class="tag">Kelas yang jamnya sudah ada tidak digandakan.</span></p>
+    </section>
+
+<style>
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.tools input{flex:1 1 220px;width:auto}.tools select{width:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--soft);font-weight:700}
+td.n{white-space:nowrap}
+.st{font-size:13px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.st.paid{background:var(--paid);color:var(--bg)}.st.pending{background:var(--pend);color:#2b1d18}.st.cancelled,.st.expired{background:var(--line);color:var(--soft)}
+@media(max-width:700px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--soft);font-size:13px}.stack td:empty{display:none}}
+</style>
+    <section data-p="bk" hidden>
+      <div class="tools"><input id="q" type="search" placeholder="Cari nama, nomor, atau kelas"><select id="fs" aria-label="Filter status"><option value="">Semua status</option><option value="pending">Menunggu bayar</option><option value="paid">Lunas</option><option value="cancelled">Dibatalkan</option><option value="expired">Kedaluwarsa</option></select><button class="btn ghost" id="csv">Export CSV</button></div>
+      <table class="stack"><thead><tr><th>Kelas</th><th>Reformer</th><th>Nama</th><th>WhatsApp</th><th>Status</th><th>Masuk</th><th></th></tr></thead><tbody id="tb"></tbody></table>
+      <p class="tag" id="tbn"></p>
+    </section>
+
+<style>
+.setg{display:grid;grid-template-columns:repeat(2,minmax(0,320px));gap:12px 20px}
+@media(max-width:600px){.setg{grid-template-columns:1fr}}
+</style>
+    <section data-p="set" hidden>
+      <form id="setf" style="max-width:680px">
+        <div class="setg">
+          <div><label for="sPrice">Harga per kelas (Rp)</label><input id="sPrice" type="number" min="0" step="1000"></div>
+          <div><label for="sHold">Tahan reformer sebelum dibayar (menit)</label><input id="sHold" type="number" min="15" max="1440"></div>
+        </div>
+        <button class="btn" style="margin-top:16px">Simpan pengaturan</button> <span class="tag" id="setMsg"></span>
+      </form>
+      <h3 style="font-size:24px;margin-top:34px">Hold kedaluwarsa</h3>
+      <p class="tag">Booking yang belum dibayar lewat batas waktu di atas tidak lagi muncul di website, tapi reformernya baru bisa dipesan orang lain setelah dibersihkan di sini.</p>
+      <button class="btn ghost" id="clean">Bersihkan hold kedaluwarsa</button> <span class="tag" id="cleanMsg"></span>
+    </section>
+  </main>
+</div>
+
+<style>
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:22px;width:min(420px,92vw)}
+dialog::backdrop{background:#1d151299}
+dialog h3{font-size:28px;margin-bottom:4px}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+</style>
+<dialog id="dlg"><form method="dialog" id="dlgf"><h3 id="dT"></h3><p class="tag" id="dS"></p><div id="dB"></div><div class="row"><button class="btn ghost" value="no">Batal</button><button class="btn" value="ok" id="dOk">OK</button></div></form></dialog>
+
+<script src="config.js"></script>
+<script>window.KLUB_CONFIG=window.KLUB_CONFIG||{wa:"",beds:6,holdMinutes:120,firebase:null};</script>
+<script>
+{
+const C=window.KLUB_CONFIG,BEDS=C.beds||6,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function jktNow(){const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return{date:`${p.year}-${p.month}-${p.day}`,min:+p.hour*60+ +p.minute}}
+function addDays(d,n){const [y,m,dd]=d.split('-').map(Number);return new Date(Date.UTC(y,m-1,dd+n)).toISOString().slice(0,10)}
+const DOW=['Min','Sen','Sel','Rab','Kam','Jum','Sab'],MON=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const dinfo=d=>{const [y,m,dd]=d.split('-').map(Number);return{dow:DOW[new Date(Date.UTC(y,m-1,dd)).getUTCDay()],day:dd,mon:MON[m-1]}};
+const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID'),ms=t=>t&&t.toMillis?t.toMillis():(+t||0);
+const ST={pending:'Menunggu bayar',paid:'Lunas',cancelled:'Dibatalkan',expired:'Kedaluwarsa'};
+
+/* ===== data: Firestore atau demo ===== */
+const S={classes:[],holds:[],bookings:[],settings:{price:0,holdMinutes:C.holdMinutes||120}};let FS,DB,AUTH,AM,DEMO=false;
+const api={};
+function demoData(){
+  DEMO=true;let x=7;const r=()=>(x=(x*16807)%2147483647)/2147483647;const today=jktNow().date,T=[['07:00','Reformer Basic','Pemula'],['08:30','Reformer Flow','Semua level'],['17:30','Reformer Flow','Semua level'],['19:00','Reformer Sculpt','Menengah']];
+  const NM=['Contoh Member A','Contoh Member B','Contoh Member C','Contoh Member D','Contoh Member E'];S.settings.price=150000;
+  for(let i=-30;i<7;i++){const d=addDays(today,i);for(const [s,n,l] of T){const id=d+'_'+s.replace(':','');S.classes.push({id,date:d,start:s,dur:50,name:n,level:l});
+    for(let b=1;b<=BEDS;b++)if(r()<(i<0?.55:.35)){const st=i<0||r()<.6?'paid':'pending',hid=id+'_b'+b,t=Math.min(Date.now(),Date.now()+i*864e5)-r()*1728e5;S.holds.push({id:hid,classId:id,date:d,bed:b,status:st,createdAt:t});
+      S.bookings.push({id:hid,classId:id,date:d,start:s,className:n,bed:b,name:NM[r()*5|0],phone:'08'+String(1e9+(r()*9e9|0)).slice(0,10),status:st,source:r()<.2?'manual':'web',createdAt:t})}}}
+  const upd=(arr,id,o)=>{const v=arr.find(z=>z.id===id);if(v)Object.assign(v,o)};
+  Object.assign(api,{
+    addClass:async c=>{S.classes.push({id:c.date+'_'+c.start.replace(':',''),...c});draw()},
+    delClass:async id=>{S.classes=S.classes.filter(c=>c.id!==id);draw()},
+    confirm:async id=>{upd(S.bookings,id,{status:'paid'});upd(S.holds,id,{status:'paid'});draw()},
+    cancel:async id=>{upd(S.bookings,id,{status:'cancelled'});S.holds=S.holds.filter(h=>h.id!==id);draw()},
+    manual:async(c,bed,name,phone)=>{const id=c.id+'_b'+bed;if(S.holds.some(h=>h.id===id))throw new Error('taken');S.holds.push({id,classId:c.id,date:c.date,bed,status:'paid',createdAt:Date.now()});S.bookings=S.bookings.filter(b=>b.id!==id);S.bookings.push({id,classId:c.id,date:c.date,start:c.start,className:c.name,bed,name,phone,status:'paid',source:'manual',createdAt:Date.now()});draw()},
+    saveSettings:async s=>{Object.assign(S.settings,s);draw()},
+    clean:async ids=>{for(const id of ids){S.holds=S.holds.filter(h=>h.id!==id);upd(S.bookings,id,{status:'expired'})}draw()}
+  });
+  enter('Mode demo');
+}
+async function initFirebase(){
+  const v='10.14.1',app=await import(`https://www.gstatic.com/firebasejs/${v}/firebase-app.js`);FS=await import(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore.js`);AM=await import(`https://www.gstatic.com/firebasejs/${v}/firebase-auth.js`);
+  const a=app.initializeApp(C.firebase);DB=FS.getFirestore(a);AUTH=AM.getAuth(a);
+  const d=(c,id)=>FS.doc(DB,c,id);
+  Object.assign(api,{
+    addClass:c=>FS.setDoc(d('classes',c.date+'_'+c.start.replace(':','')),c),
+    delClass:id=>FS.deleteDoc(d('classes',id)),
+    confirm:id=>{const b=FS.writeBatch(DB);b.update(d('bookings',id),{status:'paid',paidAt:FS.serverTimestamp()});b.update(d('holds',id),{status:'paid'});return b.commit()},
+    cancel:id=>{const b=FS.writeBatch(DB);b.update(d('bookings',id),{status:'cancelled'});b.delete(d('holds',id));return b.commit()},
+    manual:(c,bed,name,phone)=>FS.runTransaction(DB,async t=>{const id=c.id+'_b'+bed;if((await t.get(d('holds',id))).exists())throw new Error('taken');
+      t.set(d('holds',id),{classId:c.id,date:c.date,bed,status:'paid',createdAt:FS.serverTimestamp()});t.set(d('bookings',id),{classId:c.id,date:c.date,start:c.start,className:c.name,bed,name,phone,status:'paid',source:'manual',createdAt:FS.serverTimestamp(),paidAt:FS.serverTimestamp()})}),
+    saveSettings:s=>FS.setDoc(d('config','settings'),s,{merge:true}),
+    clean:ids=>{const b=FS.writeBatch(DB);for(const id of ids){b.delete(d('holds',id));b.update(d('bookings',id),{status:'expired'})}return b.commit()}
+  });
+  AM.onAuthStateChanged(AUTH,u=>{if(u)subscribe(u);else{$('#app').hidden=true;$('#login').hidden=false}});
+}
+function subscribe(u){
+  const from=addDays(jktNow().date,-60),q=c=>FS.query(FS.collection(DB,c),FS.where('date','>=',from)),fail=e=>{$('#lerr').textContent='Akun ini tidak punya akses admin. Cek daftar email admin di firestore.rules.';AM.signOut(AUTH)};
+  FS.onSnapshot(q('classes'),s=>{S.classes=s.docs.map(x=>({id:x.id,...x.data()}));draw()},fail);
+  FS.onSnapshot(q('holds'),s=>{S.holds=s.docs.map(x=>({id:x.id,...x.data()}));draw()},fail);
+  FS.onSnapshot(q('bookings'),s=>{S.bookings=s.docs.map(x=>({id:x.id,...x.data()}));draw()},fail);
+  FS.onSnapshot(FS.doc(DB,'config','settings'),s=>{Object.assign(S.settings,s.data()||{});fillSettings();draw()});
+  enter(u.email);
+}
+function enter(who){$('#login').hidden=true;$('#app').hidden=false;$('#who').textContent=who;$('#demoBar').hidden=!DEMO;fillSettings();draw()}
+
+/* ===== login ===== */
+const hasFb=C.firebase&&C.firebase.apiKey;
+if(!hasFb){$('#lfields').hidden=true;$('#lmsg').textContent='Firebase belum diisi di config.js, jadi login belum aktif. Buka mode demo untuk melihat isi dashboard.'}
+else initFirebase().catch(()=>{$('#lerr').textContent='Gagal memuat Firebase. Cek koneksi internet.'});
+$('#lf').addEventListener('submit',async e=>{e.preventDefault();if(!hasFb)return;$('#lerr').textContent='';
+  try{await AM.signInWithEmailAndPassword(AUTH,$('#em').value.trim(),$('#pw').value)}catch(err){$('#lerr').textContent='Email atau password salah.'}});
+$('#demoBtn').onclick=()=>{if(!DEMO)demoData();else enter('Mode demo')};
+$('#out').onclick=()=>{if(DEMO){location.reload();return}AM.signOut(AUTH)};
+
+/* ===== tab ===== */
+let TAB='sum';
+$('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;TAB=b.dataset.t;$$('.tabs [data-t]').forEach(x=>x.setAttribute('aria-selected',x===b));$$('section[data-p]').forEach(s=>s.hidden=s.dataset.p!==TAB);draw()});
+
+/* ===== helper ===== */
+const holdFresh=h=>h.status==='paid'||Date.now()-ms(h.createdAt)<=S.settings.holdMinutes*60000;
+const holdsOf=id=>S.holds.filter(h=>h.classId===id&&holdFresh(h));
+function draw(){if($('#app').hidden)return;if(TAB==='sum')drawSum();if(TAB==='sch')drawSch();if(TAB==='bk')drawBk()}
+
+/* ===== ringkasan ===== */
+let PER=7;
+$('#per').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;PER=+b.dataset.n;$$('#per button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawSum()});
+function stats(from,to){
+  const inR=d=>d>=from&&d<=to,paid=S.bookings.filter(b=>b.status==='paid'&&inR(b.date)),pend=S.bookings.filter(b=>b.status==='pending'&&S.holds.some(h=>h.id===b.id&&holdFresh(h)));
+  const cls=S.classes.filter(c=>inR(c.date)),cap=cls.length*BEDS;
+  return{rev:paid.length*(S.settings.price||0),paid:paid.length,pend:pend.length,occ:cap?paid.length/cap:0,paidList:paid}
+}
+function delta(a,b,fmt){if(!b)return'belum ada data periode sebelumnya';const d=(a-b)/b*100;return`${d>=0?'naik':'turun'} ${Math.abs(d).toFixed(0)}% dari ${PER} hari sebelumnya`}
+function drawSum(){
+  const to=jktNow().date,from=addDays(to,-(PER-1)),pf=addDays(from,-PER),pt=addDays(from,-1),a=stats(from,to),b=stats(pf,pt);
+  $('#kpis').innerHTML=[
+    ['Pendapatan',S.settings.price?rp(a.rev):'Harga belum diisi',S.settings.price?delta(a.rev,b.rev):'isi di tab Pengaturan'],
+    ['Reformer lunas',a.paid,delta(a.paid,b.paid)],
+    ['Menunggu bayar',a.pend,'yang masih ditahan sekarang'],
+    ['Okupansi',(a.occ*100).toFixed(0)+'%',`dari ${S.classes.filter(c=>c.date>=from&&c.date<=to).length} kelas × ${BEDS} reformer`]
+  ].map(([l,v,d])=>`<div class="kpi"><div class="tag">${l}</div><div class="v">${esc(v)}</div><div class="d">${esc(d)}</div></div>`).join('');
+  CH=[...Array(PER)].map((_,i)=>{const d=addDays(from,i);return{d,n:a.paidList.filter(x=>x.date===d).length}});chart();
+}
+let CH=[];const svg=$('#chart'),tip=$('#tip');
+function chart(){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const m={l:34,r:12,t:16,b:28},iw=W-m.l-m.r,ih=H-m.t-m.b,raw=Math.max(4,...CH.map(c=>c.n)),step=Math.ceil(raw/4),max=step*4,bw=iw/CH.length;
+  let g='';for(let v=0;v<=max;v+=step){const y=m.t+ih-v/max*ih;g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="currentColor" opacity=".12"/><text x="${m.l-6}" y="${y+4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">${v}</text>`}
+  const every=W<520?Math.ceil(CH.length/6):CH.length>10?Math.ceil(CH.length/10):1;
+  g+=CH.map((c,i)=>{const h=c.n/max*ih,x=m.l+i*bw+bw*.15,f=dinfo(c.d);return`<rect data-i="${i}" x="${x}" y="${m.t+ih-h}" width="${bw*.7}" height="${Math.max(h,0)}" rx="2" fill="#c27f75"/>${i%every?'':`<text x="${x+bw*.35}" y="${H-8}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".7">${f.day} ${PER<=7?f.dow:''}</text>`}<rect data-i="${i}" x="${m.l+i*bw}" y="${m.t}" width="${bw}" height="${ih}" fill="transparent"/>`}).join('');
+  svg.innerHTML=g;
+}
+svg.addEventListener('pointermove',e=>{const i=e.target.dataset&&e.target.dataset.i;if(i==null){tip.hidden=true;return}const c=CH[i],f=dinfo(c.d),b=svg.getBoundingClientRect();tip.hidden=false;tip.textContent=`${f.dow} ${f.day} ${f.mon}: ${c.n} reformer lunas`;tip.style.left=(e.clientX-b.left)+'px';tip.style.top=(e.clientY-b.top)+'px'});
+svg.addEventListener('pointerleave',()=>tip.hidden=true);
+const ro=new ResizeObserver(()=>chart());ro.observe(svg);
+
+/* ===== jadwal ===== */
+let DAY=jktNow().date;$('#aDate').value=DAY;
+function drawSch(){
+  const t=jktNow().date;
+  $('#days').innerHTML=[...Array(8)].map((_,i)=>{const d=addDays(t,i-1),f=dinfo(d);return`<button data-d="${d}" aria-pressed="${d===DAY}">${i===1?'Hari ini':f.dow}<b>${f.day}</b></button>`}).join('');
+  const list=S.classes.filter(c=>c.date===DAY).sort((a,b)=>a.start.localeCompare(b.start));
+  $('#cls').innerHTML=list.length?list.map(c=>{const hs=holdsOf(c.id);
+    return`<div class="cl"><span class="t">${esc(c.start).replace(':','.')}</span><span><b>${esc(c.name)}</b> <span class="tag">${esc(c.level||'')} · ${+c.dur||50} menit · ${hs.length}/${BEDS} terisi</span></span>
+    <span class="acts"><button class="btn ghost sm" data-del="${esc(c.id)}">Hapus kelas</button></span>
+    <div class="grid">${[...Array(BEDS)].map((_,i)=>{const h=hs.find(x=>+x.bed===i+1),bk=h&&S.bookings.find(b=>b.id===h.id);
+      return`<button class="${h?(h.status==='paid'?'paid':'pend'):''}" data-c="${esc(c.id)}" data-b="${i+1}" title="${h?esc((bk?bk.name:'')+' · '+ST[h.status]):'Kosong'}" aria-label="Reformer ${i+1} ${h?ST[h.status]:'kosong'}">${i+1}</button>`}).join('')}</div></div>`}).join('')
+    :'<p class="tag" style="padding:16px 0;border-top:1px solid var(--line)">Belum ada kelas di tanggal ini. Tambah lewat form di bawah, atau salin dari hari lain.</p>';
+}
+$('#days').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;DAY=b.dataset.d;$('#aDate').value=DAY;drawSch()});
+$('#cls').addEventListener('click',async e=>{
+  const del=e.target.closest('[data-del]');
+  if(del){const c=S.classes.find(x=>x.id===del.dataset.del),n=holdsOf(c.id).length;
+    if(await ask('Hapus kelas?',`${c.name} jam ${c.start}${n?`. Masih ada ${n} reformer terisi, booking-nya tidak ikut terhapus.`:''}`))api.delClass(c.id).catch(fail);return}
+  const b=e.target.closest('[data-b]');if(!b)return;const c=S.classes.find(x=>x.id===b.dataset.c),bed=+b.dataset.b,h=holdsOf(c.id).find(x=>+x.bed===bed);
+  if(h){TAB='bk';$('#q').value=c.id+'_b'+bed;$$('.tabs [data-t]').forEach(x=>x.setAttribute('aria-selected',x.dataset.t==='bk'));$$('section[data-p]').forEach(s=>s.hidden=s.dataset.p!=='bk');drawBk();return}
+  const ok=await ask(`Booking manual: Reformer ${bed}`,`${c.name} · ${c.date} ${c.start}. Dicatat sebagai lunas (bayar di tempat/transfer).`,`<label for="mN">Nama</label><input id="mN"><label for="mH">WhatsApp</label><input id="mH" inputmode="tel">`);
+  if(ok){const name=$('#mN').value.trim(),ph=$('#mH').value.replace(/[^0-9+]/g,'');if(!name)return;api.manual(c,bed,name.slice(0,60),ph.slice(0,20)).catch(err=>alertMsg(err.message==='taken'?'Reformer ini baru saja diambil orang lain.':'Gagal menyimpan.'))}
+});
+$('#addf').addEventListener('submit',e=>{e.preventDefault();const c={date:$('#aDate').value,start:$('#aStart').value,dur:+$('#aDur').value||50,name:$('#aName').value.trim(),level:$('#aLvl').value.trim()};if(!c.date||!c.start||!c.name)return;
+  if(S.classes.some(x=>x.date===c.date&&x.start===c.start)){alertMsg('Sudah ada kelas di jam itu.');return}api.addClass(c).then(()=>{$('#aName').value='';DAY=c.date;drawSch()}).catch(fail)});
+$('#copyDay').onclick=async()=>{const src=S.classes.filter(c=>c.date===DAY);if(!src.length){alertMsg('Tanggal ini belum punya kelas untuk disalin.');return}
+  if(!await ask('Salin jadwal?',`${src.length} kelas dari ${DAY} disalin ke 7 hari berikutnya.`))return;
+  for(let i=1;i<=7;i++){const d=addDays(DAY,i);for(const c of src)if(!S.classes.some(x=>x.date===d&&x.start===c.start))await api.addClass({date:d,start:c.start,dur:c.dur,name:c.name,level:c.level||''}).catch(fail)}};
+
+/* ===== booking ===== */
+function rows(){const q=$('#q').value.trim().toLowerCase(),f=$('#fs').value;
+  return S.bookings.filter(b=>(!f||b.status===f)&&(!q||[b.id,b.name,b.phone,b.className].join(' ').toLowerCase().includes(q))).sort((a,b)=>ms(b.createdAt)-ms(a.createdAt))}
+function drawBk(){const r=rows();
+  $('#tb').innerHTML=r.slice(0,300).map(b=>{const f=dinfo(b.date),c=ms(b.createdAt)?new Date(ms(b.createdAt)).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+    return`<tr><td data-l="Kelas">${esc(b.className)}<br><span class="tag">${f.dow} ${f.day} ${f.mon} · ${esc(b.start||'')}</span></td><td data-l="Reformer" class="n">${+b.bed}</td><td data-l="Nama">${esc(b.name)}${b.source==='manual'?' <span class="tag">(manual)</span>':''}</td>
+    <td data-l="WhatsApp" class="n">${b.phone?`<a href="https://wa.me/${esc(String(b.phone).replace(/^0/,'62').replace(/\D/g,''))}">${esc(b.phone)}</a>`:''}</td><td data-l="Status"><span class="st ${esc(b.status)}">${ST[b.status]||esc(b.status)}</span></td><td data-l="Masuk" class="n">${esc(c)}</td>
+    <td data-l="">${b.status==='pending'?`<button class="btn sm" data-ok="${esc(b.id)}">Lunas</button> `:''}${b.status==='pending'||b.status==='paid'?`<button class="btn ghost sm" data-x="${esc(b.id)}">Batalkan</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="7" class="tag">Tidak ada booking yang cocok.</td></tr>';
+  $('#tbn').textContent=r.length>300?`Menampilkan 300 dari ${r.length}. Persempit dengan pencarian.`:`${r.length} booking`;
+}
+$('#q').oninput=drawBk;$('#fs').onchange=drawBk;
+$('#tb').addEventListener('click',async e=>{const o=e.target.closest('[data-ok]'),x=e.target.closest('[data-x]');
+  if(o){const b=S.bookings.find(z=>z.id===o.dataset.ok);if(await ask('Tandai lunas?',`${b.name} · Reformer ${b.bed} · ${b.className} ${b.date} ${b.start}`))api.confirm(b.id).catch(fail)}
+  if(x){const b=S.bookings.find(z=>z.id===x.dataset.x);if(await ask('Batalkan booking?',`${b.name} · Reformer ${b.bed}. Reformer langsung kosong lagi di website.`))api.cancel(b.id).catch(fail)}});
+$('#csv').onclick=()=>{const r=rows(),cell=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+  const txt='﻿'+[['Kode','Tanggal','Jam','Kelas','Reformer','Nama','WhatsApp','Status','Sumber'],...r.map(b=>[b.id,b.date,b.start,b.className,b.bed,b.name,b.phone,ST[b.status]||b.status,b.source])].map(l=>l.map(cell).join(';')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv'}));a.download=`booking-klub-${jktNow().date}.csv`;a.click()};
+
+/* ===== pengaturan ===== */
+function fillSettings(){$('#sPrice').value=S.settings.price||'';$('#sHold').value=S.settings.holdMinutes||120}
+$('#setf').addEventListener('submit',e=>{e.preventDefault();api.saveSettings({price:+$('#sPrice').value||0,holdMinutes:Math.max(15,+$('#sHold').value||120)}).then(()=>$('#setMsg').textContent='Tersimpan.').catch(fail)});
+$('#clean').onclick=async()=>{const ids=S.holds.filter(h=>!holdFresh(h)).map(h=>h.id);if(!ids.length){$('#cleanMsg').textContent='Tidak ada hold kedaluwarsa.';return}
+  if(await ask('Bersihkan hold?',`${ids.length} reformer yang tidak dibayar akan dibuka lagi, booking-nya ditandai kedaluwarsa.`)){await api.clean(ids).catch(fail);$('#cleanMsg').textContent=`${ids.length} hold dibersihkan.`}};
+
+/* ===== dialog ===== */
+function ask(t,s,body=''){return new Promise(res=>{$('#dT').textContent=t;$('#dS').textContent=s;$('#dB').innerHTML=body;$('#dOk').hidden=false;const d=$('#dlg');d.returnValue='';d.showModal();d.addEventListener('close',()=>res(d.returnValue==='ok'),{once:true})})}
+function alertMsg(m){$('#dT').textContent='Perhatian';$('#dS').textContent=m;$('#dB').innerHTML='';$('#dlg').showModal()}
+function fail(){alertMsg('Gagal menyimpan. Cek koneksi atau hak akses admin.')}
+}
+</script>
+</body>
