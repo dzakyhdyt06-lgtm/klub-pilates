@@ -92,7 +92,7 @@ main{padding-bottom:60px}
     <section data-p="sum">
       <div class="per" id="per"><button data-n="7" aria-pressed="true">7 hari</button><button data-n="30" aria-pressed="false">30 hari</button></div>
       <div class="kpis" id="kpis"></div>
-      <h3 style="font-size:24px;margin-top:26px">Reformer lunas per hari</h3>
+      <h3 style="font-size:24px;margin-top:26px">Slot lunas per hari</h3>
       <div class="fig" id="fig"><svg id="chart"></svg><div class="tip" id="tip" hidden></div></div>
     </section>
 
@@ -108,7 +108,7 @@ main{padding-bottom:60px}
 .grid .paid{background:var(--paid);color:var(--bg);border:0}
 .grid .pend{background:var(--pend);color:#2b1d18;border:0}
 .legend{display:flex;gap:14px;font-size:13px;color:var(--soft);margin:6px 0 4px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.addf{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;gap:8px;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:20px}
+.addf{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) auto;gap:8px;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:20px}
 .addf label{margin-top:0}
 @media(max-width:760px){.addf{grid-template-columns:1fr 1fr}.cl{grid-template-columns:4.2em minmax(0,1fr)}.cl .acts{grid-column:1/3}.grid{grid-column:1/3}}
 </style>
@@ -122,6 +122,7 @@ main{padding-bottom:60px}
         <div><label for="aDur">Durasi (menit)</label><input id="aDur" type="number" value="50" min="15" max="180"></div>
         <div><label for="aName">Nama kelas</label><input id="aName" placeholder="Reformer Basic" required></div>
         <div><label for="aLvl">Level</label><input id="aLvl" placeholder="Pemula"></div>
+        <div><label for="aRoom">Ruangan</label><select id="aRoom"><option value="reformer">Reformer Studio</option><option value="tower">Tower Studio</option><option value="hotmat">Hot Mat Studio</option><option value="yoga">Yoga Room</option></select></div>
         <button class="btn">Tambah kelas</button>
       </form>
       <p style="margin-top:14px"><button class="btn ghost sm" id="copyDay">Salin jadwal hari ini ke 7 hari berikutnya</button> <span class="tag">Kelas yang jamnya sudah ada tidak digandakan.</span></p>
@@ -139,7 +140,7 @@ td.n{white-space:nowrap}
 </style>
     <section data-p="bk" hidden>
       <div class="tools"><input id="q" type="search" placeholder="Cari nama, nomor, atau kelas"><select id="fs" aria-label="Filter status"><option value="">Semua status</option><option value="pending">Menunggu bayar</option><option value="paid">Lunas</option><option value="cancelled">Dibatalkan</option><option value="expired">Kedaluwarsa</option></select><button class="btn ghost" id="csv">Export CSV</button></div>
-      <table class="stack"><thead><tr><th>Kelas</th><th>Reformer</th><th>Nama</th><th>WhatsApp</th><th>Status</th><th>Masuk</th><th></th></tr></thead><tbody id="tb"></tbody></table>
+      <table class="stack"><thead><tr><th>Kelas</th><th>No.</th><th>Nama</th><th>WhatsApp</th><th>Status</th><th>Masuk</th><th></th></tr></thead><tbody id="tb"></tbody></table>
       <p class="tag" id="tbn"></p>
     </section>
 
@@ -151,12 +152,12 @@ td.n{white-space:nowrap}
       <form id="setf" style="max-width:680px">
         <div class="setg">
           <div><label for="sPrice">Harga per kelas (Rp)</label><input id="sPrice" type="number" min="0" step="1000"></div>
-          <div><label for="sHold">Tahan reformer sebelum dibayar (menit)</label><input id="sHold" type="number" min="15" max="1440"></div>
+          <div><label for="sHold">Tahan slot sebelum dibayar (menit)</label><input id="sHold" type="number" min="15" max="1440"></div>
         </div>
         <button class="btn" style="margin-top:16px">Simpan pengaturan</button> <span class="tag" id="setMsg"></span>
       </form>
       <h3 style="font-size:24px;margin-top:34px">Hold kedaluwarsa</h3>
-      <p class="tag">Booking yang belum dibayar lewat batas waktu di atas tidak lagi muncul di website, tapi reformernya baru bisa dipesan orang lain setelah dibersihkan di sini.</p>
+      <p class="tag">Booking yang belum dibayar lewat batas waktu di atas tidak lagi muncul di website, tapi alatnya baru bisa dipesan orang lain setelah dibersihkan di sini.</p>
       <button class="btn ghost" id="clean">Bersihkan hold kedaluwarsa</button> <span class="tag" id="cleanMsg"></span>
     </section>
   </main>
@@ -171,10 +172,10 @@ dialog h3{font-size:28px;margin-bottom:4px}
 <dialog id="dlg"><form method="dialog" id="dlgf"><h3 id="dT"></h3><p class="tag" id="dS"></p><div id="dB"></div><div class="row"><button class="btn ghost" value="no">Batal</button><button class="btn" value="ok" id="dOk">OK</button></div></form></dialog>
 
 <script src="config.js"></script>
-<script>window.KLUB_CONFIG=window.KLUB_CONFIG||{wa:"",beds:6,holdMinutes:120,firebase:null};</script>
+<script>window.KLUB_CONFIG=window.KLUB_CONFIG||{wa:"",beds:6,towers:2,hotMats:6,yogaMats:8,holdMinutes:120,firebase:null};</script>
 <script>
 {
-const C=window.KLUB_CONFIG,BEDS=C.beds||6,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const C=window.KLUB_CONFIG,BEDS=C.beds||6,CAP={reformer:C.beds||6,tower:C.towers||2,hotmat:C.hotMats||6,yoga:C.yogaMats||8},RN={reformer:'Reformer Studio',tower:'Tower Studio',hotmat:'Hot Mat Studio',yoga:'Yoga Room'},roomOf=c=>c&&CAP[c.room]?c.room:'reformer',cap=c=>CAP[roomOf(c)],$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function jktNow(){const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return{date:`${p.year}-${p.month}-${p.day}`,min:+p.hour*60+ +p.minute}}
 function addDays(d,n){const [y,m,dd]=d.split('-').map(Number);return new Date(Date.UTC(y,m-1,dd+n)).toISOString().slice(0,10)}
@@ -187,18 +188,18 @@ const ST={pending:'Menunggu bayar',paid:'Lunas',cancelled:'Dibatalkan',expired:'
 const S={classes:[],holds:[],bookings:[],settings:{price:0,holdMinutes:C.holdMinutes||120}};let FS,DB,AUTH,AM,DEMO=false;
 const api={};
 function demoData(){
-  DEMO=true;let x=7;const r=()=>(x=(x*16807)%2147483647)/2147483647;const today=jktNow().date,T=[['07:00','Reformer Basic','Pemula'],['08:30','Reformer Flow','Semua level'],['17:30','Reformer Flow','Semua level'],['19:00','Reformer Sculpt','Menengah']];
+  DEMO=true;let x=7;const r=()=>(x=(x*16807)%2147483647)/2147483647;const today=jktNow().date,T=[['07:00','Reformer Basic','Pemula','reformer'],['07:30','Yoga Flow','Semua level','yoga'],['08:30','Hot Mat Pilates','Semua level','hotmat'],['10:00','Tower Pilates','Menengah','tower'],['17:30','Reformer Flow','Semua level','reformer'],['19:00','Reformer Sculpt','Menengah','reformer']];
   const NM=['Contoh Member A','Contoh Member B','Contoh Member C','Contoh Member D','Contoh Member E'];S.settings.price=150000;
-  for(let i=-30;i<7;i++){const d=addDays(today,i);for(const [s,n,l] of T){const id=d+'_'+s.replace(':','');S.classes.push({id,date:d,start:s,dur:50,name:n,level:l});
-    for(let b=1;b<=BEDS;b++)if(r()<(i<0?.55:.35)){const st=i<0||r()<.6?'paid':'pending',hid=id+'_b'+b,t=Math.min(Date.now(),Date.now()+i*864e5)-r()*1728e5;S.holds.push({id:hid,classId:id,date:d,bed:b,status:st,createdAt:t});
+  for(let i=-30;i<7;i++){const d=addDays(today,i);for(const [s,n,l,room] of T){const id=d+'_'+s.replace(':','')+'_'+room;S.classes.push({id,date:d,start:s,dur:50,name:n,level:l,room});
+    for(let b=1;b<=CAP[room];b++)if(r()<(i<0?.55:.35)){const st=i<0||r()<.6?'paid':'pending',hid=id+'_b'+b,t=st==='pending'?Date.now()-r()*36e5:Math.min(Date.now(),Date.now()+i*864e5)-r()*1728e5;S.holds.push({id:hid,classId:id,date:d,bed:b,status:st,createdAt:t});
       S.bookings.push({id:hid,classId:id,date:d,start:s,className:n,bed:b,name:NM[r()*5|0],phone:'08'+String(1e9+(r()*9e9|0)).slice(0,10),status:st,source:r()<.2?'manual':'web',createdAt:t})}}}
   const upd=(arr,id,o)=>{const v=arr.find(z=>z.id===id);if(v)Object.assign(v,o)};
   Object.assign(api,{
-    addClass:async c=>{S.classes.push({id:c.date+'_'+c.start.replace(':',''),...c});draw()},
+    addClass:async c=>{S.classes.push({id:c.date+'_'+c.start.replace(':','')+'_'+c.room,...c});draw()},
     delClass:async id=>{S.classes=S.classes.filter(c=>c.id!==id);draw()},
     confirm:async id=>{upd(S.bookings,id,{status:'paid'});upd(S.holds,id,{status:'paid'});draw()},
     cancel:async id=>{upd(S.bookings,id,{status:'cancelled'});S.holds=S.holds.filter(h=>h.id!==id);draw()},
-    manual:async(c,bed,name,phone)=>{const id=c.id+'_b'+bed;if(S.holds.some(h=>h.id===id))throw new Error('taken');S.holds.push({id,classId:c.id,date:c.date,bed,status:'paid',createdAt:Date.now()});S.bookings=S.bookings.filter(b=>b.id!==id);S.bookings.push({id,classId:c.id,date:c.date,start:c.start,className:c.name,bed,name,phone,status:'paid',source:'manual',createdAt:Date.now()});draw()},
+    manual:async(c,bed,name,phone)=>{const id=c.id+'_b'+bed;if(S.holds.some(h=>h.id===id&&holdFresh(h)))throw new Error('taken');S.holds=S.holds.filter(h=>h.id!==id);S.holds.push({id,classId:c.id,date:c.date,bed,status:'paid',createdAt:Date.now()});S.bookings=S.bookings.filter(b=>b.id!==id);S.bookings.push({id,classId:c.id,date:c.date,start:c.start,className:c.name,bed,name,phone,status:'paid',source:'manual',createdAt:Date.now()});draw()},
     saveSettings:async s=>{Object.assign(S.settings,s);draw()},
     clean:async ids=>{for(const id of ids){S.holds=S.holds.filter(h=>h.id!==id);upd(S.bookings,id,{status:'expired'})}draw()}
   });
@@ -209,11 +210,11 @@ async function initFirebase(){
   const a=app.initializeApp(C.firebase);DB=FS.getFirestore(a);AUTH=AM.getAuth(a);
   const d=(c,id)=>FS.doc(DB,c,id);
   Object.assign(api,{
-    addClass:c=>FS.setDoc(d('classes',c.date+'_'+c.start.replace(':','')),c),
+    addClass:c=>FS.setDoc(d('classes',c.date+'_'+c.start.replace(':','')+'_'+c.room),c),
     delClass:id=>FS.deleteDoc(d('classes',id)),
     confirm:id=>{const b=FS.writeBatch(DB);b.update(d('bookings',id),{status:'paid',paidAt:FS.serverTimestamp()});b.update(d('holds',id),{status:'paid'});return b.commit()},
     cancel:id=>{const b=FS.writeBatch(DB);b.update(d('bookings',id),{status:'cancelled'});b.delete(d('holds',id));return b.commit()},
-    manual:(c,bed,name,phone)=>FS.runTransaction(DB,async t=>{const id=c.id+'_b'+bed;if((await t.get(d('holds',id))).exists())throw new Error('taken');
+    manual:(c,bed,name,phone)=>FS.runTransaction(DB,async t=>{const id=c.id+'_b'+bed;const ex=await t.get(d('holds',id));if(ex.exists()&&holdFresh({id,...ex.data()}))throw new Error('taken');
       t.set(d('holds',id),{classId:c.id,date:c.date,bed,status:'paid',createdAt:FS.serverTimestamp()});t.set(d('bookings',id),{classId:c.id,date:c.date,start:c.start,className:c.name,bed,name,phone,status:'paid',source:'manual',createdAt:FS.serverTimestamp(),paidAt:FS.serverTimestamp()})}),
     saveSettings:s=>FS.setDoc(d('config','settings'),s,{merge:true}),
     clean:ids=>{const b=FS.writeBatch(DB);for(const id of ids){b.delete(d('holds',id));b.update(d('bookings',id),{status:'expired'})}return b.commit()}
@@ -253,17 +254,17 @@ let PER=7;
 $('#per').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;PER=+b.dataset.n;$$('#per button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawSum()});
 function stats(from,to){
   const inR=d=>d>=from&&d<=to,paid=S.bookings.filter(b=>b.status==='paid'&&inR(b.date)),pend=S.bookings.filter(b=>b.status==='pending'&&S.holds.some(h=>h.id===b.id&&holdFresh(h)));
-  const cls=S.classes.filter(c=>inR(c.date)),cap=cls.length*BEDS;
-  return{rev:paid.length*(S.settings.price||0),paid:paid.length,pend:pend.length,occ:cap?paid.length/cap:0,paidList:paid}
+  const cls=S.classes.filter(c=>inR(c.date)),capT=cls.reduce((s,c)=>s+cap(c),0);
+  return{rev:paid.length*(S.settings.price||0),paid:paid.length,pend:pend.length,occ:capT?paid.length/capT:0,paidList:paid}
 }
 function delta(a,b,fmt){if(!b)return'belum ada data periode sebelumnya';const d=(a-b)/b*100;return`${d>=0?'naik':'turun'} ${Math.abs(d).toFixed(0)}% dari ${PER} hari sebelumnya`}
 function drawSum(){
   const to=jktNow().date,from=addDays(to,-(PER-1)),pf=addDays(from,-PER),pt=addDays(from,-1),a=stats(from,to),b=stats(pf,pt);
   $('#kpis').innerHTML=[
     ['Pendapatan',S.settings.price?rp(a.rev):'Harga belum diisi',S.settings.price?delta(a.rev,b.rev):'isi di tab Pengaturan'],
-    ['Reformer lunas',a.paid,delta(a.paid,b.paid)],
+    ['Slot lunas',a.paid,delta(a.paid,b.paid)],
     ['Menunggu bayar',a.pend,'yang masih ditahan sekarang'],
-    ['Okupansi',(a.occ*100).toFixed(0)+'%',`dari ${S.classes.filter(c=>c.date>=from&&c.date<=to).length} kelas × ${BEDS} reformer`]
+    ['Okupansi',(a.occ*100).toFixed(0)+'%',`dari kapasitas ${S.classes.filter(c=>c.date>=from&&c.date<=to).reduce((s,c)=>s+cap(c),0)} alat di ${S.classes.filter(c=>c.date>=from&&c.date<=to).length} kelas`]
   ].map(([l,v,d])=>`<div class="kpi"><div class="tag">${l}</div><div class="v">${esc(v)}</div><div class="d">${esc(d)}</div></div>`).join('');
   CH=[...Array(PER)].map((_,i)=>{const d=addDays(from,i);return{d,n:a.paidList.filter(x=>x.date===d).length}});chart();
 }
@@ -275,7 +276,7 @@ function chart(){
   g+=CH.map((c,i)=>{const h=c.n/max*ih,x=m.l+i*bw+bw*.15,f=dinfo(c.d);return`<rect data-i="${i}" x="${x}" y="${m.t+ih-h}" width="${bw*.7}" height="${Math.max(h,0)}" rx="2" fill="#c27f75"/>${i%every?'':`<text x="${x+bw*.35}" y="${H-8}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".7">${f.day} ${PER<=7?f.dow:''}</text>`}<rect data-i="${i}" x="${m.l+i*bw}" y="${m.t}" width="${bw}" height="${ih}" fill="transparent"/>`}).join('');
   svg.innerHTML=g;
 }
-svg.addEventListener('pointermove',e=>{const i=e.target.dataset&&e.target.dataset.i;if(i==null){tip.hidden=true;return}const c=CH[i],f=dinfo(c.d),b=svg.getBoundingClientRect();tip.hidden=false;tip.textContent=`${f.dow} ${f.day} ${f.mon}: ${c.n} reformer lunas`;tip.style.left=(e.clientX-b.left)+'px';tip.style.top=(e.clientY-b.top)+'px'});
+svg.addEventListener('pointermove',e=>{const i=e.target.dataset&&e.target.dataset.i;if(i==null){tip.hidden=true;return}const c=CH[i],f=dinfo(c.d),b=svg.getBoundingClientRect();tip.hidden=false;tip.textContent=`${f.dow} ${f.day} ${f.mon}: ${c.n} slot lunas`;tip.style.left=(e.clientX-b.left)+'px';tip.style.top=(e.clientY-b.top)+'px'});
 svg.addEventListener('pointerleave',()=>tip.hidden=true);
 const ro=new ResizeObserver(()=>chart());ro.observe(svg);
 
@@ -286,9 +287,9 @@ function drawSch(){
   $('#days').innerHTML=[...Array(8)].map((_,i)=>{const d=addDays(t,i-1),f=dinfo(d);return`<button data-d="${d}" aria-pressed="${d===DAY}">${i===1?'Hari ini':f.dow}<b>${f.day}</b></button>`}).join('');
   const list=S.classes.filter(c=>c.date===DAY).sort((a,b)=>a.start.localeCompare(b.start));
   $('#cls').innerHTML=list.length?list.map(c=>{const hs=holdsOf(c.id);
-    return`<div class="cl"><span class="t">${esc(c.start).replace(':','.')}</span><span><b>${esc(c.name)}</b> <span class="tag">${esc(c.level||'')} · ${+c.dur||50} menit · ${hs.length}/${BEDS} terisi</span></span>
+    return`<div class="cl"><span class="t">${esc(c.start).replace(':','.')}</span><span><b>${esc(c.name)}</b> <span class="tag">${RN[roomOf(c)]} · ${esc(c.level||'')} · ${+c.dur||50} menit · ${hs.length}/${cap(c)} terisi</span></span>
     <span class="acts"><button class="btn ghost sm" data-del="${esc(c.id)}">Hapus kelas</button></span>
-    <div class="grid">${[...Array(BEDS)].map((_,i)=>{const h=hs.find(x=>+x.bed===i+1),bk=h&&S.bookings.find(b=>b.id===h.id);
+    <div class="grid">${[...Array(cap(c))].map((_,i)=>{const h=hs.find(x=>+x.bed===i+1),bk=h&&S.bookings.find(b=>b.id===h.id);
       return`<button class="${h?(h.status==='paid'?'paid':'pend'):''}" data-c="${esc(c.id)}" data-b="${i+1}" title="${h?esc((bk?bk.name:'')+' · '+ST[h.status]):'Kosong'}" aria-label="Reformer ${i+1} ${h?ST[h.status]:'kosong'}">${i+1}</button>`}).join('')}</div></div>`}).join('')
     :'<p class="tag" style="padding:16px 0;border-top:1px solid var(--line)">Belum ada kelas di tanggal ini. Tambah lewat form di bawah, atau salin dari hari lain.</p>';
 }
@@ -296,24 +297,24 @@ $('#days').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(
 $('#cls').addEventListener('click',async e=>{
   const del=e.target.closest('[data-del]');
   if(del){const c=S.classes.find(x=>x.id===del.dataset.del),n=holdsOf(c.id).length;
-    if(await ask('Hapus kelas?',`${c.name} jam ${c.start}${n?`. Masih ada ${n} reformer terisi, booking-nya tidak ikut terhapus.`:''}`))api.delClass(c.id).catch(fail);return}
+    if(await ask('Hapus kelas?',`${c.name} jam ${c.start}${n?`. Masih ada ${n} slot terisi, booking-nya tidak ikut terhapus.`:''}`))api.delClass(c.id).catch(fail);return}
   const b=e.target.closest('[data-b]');if(!b)return;const c=S.classes.find(x=>x.id===b.dataset.c),bed=+b.dataset.b,h=holdsOf(c.id).find(x=>+x.bed===bed);
   if(h){TAB='bk';$('#q').value=c.id+'_b'+bed;$$('.tabs [data-t]').forEach(x=>x.setAttribute('aria-selected',x.dataset.t==='bk'));$$('section[data-p]').forEach(s=>s.hidden=s.dataset.p!=='bk');drawBk();return}
-  const ok=await ask(`Booking manual: Reformer ${bed}`,`${c.name} · ${c.date} ${c.start}. Dicatat sebagai lunas (bayar di tempat/transfer).`,`<label for="mN">Nama</label><input id="mN"><label for="mH">WhatsApp</label><input id="mH" inputmode="tel">`);
+  const ok=await ask(`Booking manual: ${roomOf(c)==='reformer'?'Reformer':roomOf(c)==='tower'?'Tower':'Mat'} ${bed}`,`${c.name} · ${c.date} ${c.start}. Dicatat sebagai lunas (bayar di tempat/transfer).`,`<label for="mN">Nama</label><input id="mN"><label for="mH">WhatsApp</label><input id="mH" inputmode="tel">`);
   if(ok){const name=$('#mN').value.trim(),ph=$('#mH').value.replace(/[^0-9+]/g,'');if(!name)return;api.manual(c,bed,name.slice(0,60),ph.slice(0,20)).catch(err=>alertMsg(err.message==='taken'?'Reformer ini baru saja diambil orang lain.':'Gagal menyimpan.'))}
 });
-$('#addf').addEventListener('submit',e=>{e.preventDefault();const c={date:$('#aDate').value,start:$('#aStart').value,dur:+$('#aDur').value||50,name:$('#aName').value.trim(),level:$('#aLvl').value.trim()};if(!c.date||!c.start||!c.name)return;
-  if(S.classes.some(x=>x.date===c.date&&x.start===c.start)){alertMsg('Sudah ada kelas di jam itu.');return}api.addClass(c).then(()=>{$('#aName').value='';DAY=c.date;drawSch()}).catch(fail)});
+$('#addf').addEventListener('submit',e=>{e.preventDefault();const c={date:$('#aDate').value,start:$('#aStart').value,dur:+$('#aDur').value||50,name:$('#aName').value.trim(),level:$('#aLvl').value.trim(),room:$('#aRoom').value};if(!c.date||!c.start||!c.name)return;
+  if(S.classes.some(x=>x.date===c.date&&x.start===c.start&&roomOf(x)===c.room)){alertMsg('Sudah ada kelas di ruangan dan jam itu.');return}api.addClass(c).then(()=>{$('#aName').value='';DAY=c.date;drawSch()}).catch(fail)});
 $('#copyDay').onclick=async()=>{const src=S.classes.filter(c=>c.date===DAY);if(!src.length){alertMsg('Tanggal ini belum punya kelas untuk disalin.');return}
   if(!await ask('Salin jadwal?',`${src.length} kelas dari ${DAY} disalin ke 7 hari berikutnya.`))return;
-  for(let i=1;i<=7;i++){const d=addDays(DAY,i);for(const c of src)if(!S.classes.some(x=>x.date===d&&x.start===c.start))await api.addClass({date:d,start:c.start,dur:c.dur,name:c.name,level:c.level||''}).catch(fail)}};
+  for(let i=1;i<=7;i++){const d=addDays(DAY,i);for(const c of src)if(!S.classes.some(x=>x.date===d&&x.start===c.start&&roomOf(x)===roomOf(c)))await api.addClass({date:d,start:c.start,dur:c.dur,name:c.name,level:c.level||'',room:roomOf(c)}).catch(fail)}};
 
 /* ===== booking ===== */
 function rows(){const q=$('#q').value.trim().toLowerCase(),f=$('#fs').value;
   return S.bookings.filter(b=>(!f||b.status===f)&&(!q||[b.id,b.name,b.phone,b.className].join(' ').toLowerCase().includes(q))).sort((a,b)=>ms(b.createdAt)-ms(a.createdAt))}
 function drawBk(){const r=rows();
   $('#tb').innerHTML=r.slice(0,300).map(b=>{const f=dinfo(b.date),c=ms(b.createdAt)?new Date(ms(b.createdAt)).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
-    return`<tr><td data-l="Kelas">${esc(b.className)}<br><span class="tag">${f.dow} ${f.day} ${f.mon} · ${esc(b.start||'')}</span></td><td data-l="Reformer" class="n">${+b.bed}</td><td data-l="Nama">${esc(b.name)}${b.source==='manual'?' <span class="tag">(manual)</span>':''}</td>
+    return`<tr><td data-l="Kelas">${esc(b.className)}<br><span class="tag">${f.dow} ${f.day} ${f.mon} · ${esc(b.start||'')}</span></td><td data-l="No." class="n">${+b.bed}</td><td data-l="Nama">${esc(b.name)}${b.source==='manual'?' <span class="tag">(manual)</span>':''}</td>
     <td data-l="WhatsApp" class="n">${b.phone?`<a href="https://wa.me/${esc(String(b.phone).replace(/^0/,'62').replace(/\D/g,''))}">${esc(b.phone)}</a>`:''}</td><td data-l="Status"><span class="st ${esc(b.status)}">${ST[b.status]||esc(b.status)}</span></td><td data-l="Masuk" class="n">${esc(c)}</td>
     <td data-l="">${b.status==='pending'?`<button class="btn sm" data-ok="${esc(b.id)}">Lunas</button> `:''}${b.status==='pending'||b.status==='paid'?`<button class="btn ghost sm" data-x="${esc(b.id)}">Batalkan</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="7" class="tag">Tidak ada booking yang cocok.</td></tr>';
   $('#tbn').textContent=r.length>300?`Menampilkan 300 dari ${r.length}. Persempit dengan pencarian.`:`${r.length} booking`;
@@ -330,7 +331,7 @@ $('#csv').onclick=()=>{const r=rows(),cell=v=>`"${String(v??'').replace(/"/g,'""
 function fillSettings(){$('#sPrice').value=S.settings.price||'';$('#sHold').value=S.settings.holdMinutes||120}
 $('#setf').addEventListener('submit',e=>{e.preventDefault();api.saveSettings({price:+$('#sPrice').value||0,holdMinutes:Math.max(15,+$('#sHold').value||120)}).then(()=>$('#setMsg').textContent='Tersimpan.').catch(fail)});
 $('#clean').onclick=async()=>{const ids=S.holds.filter(h=>!holdFresh(h)).map(h=>h.id);if(!ids.length){$('#cleanMsg').textContent='Tidak ada hold kedaluwarsa.';return}
-  if(await ask('Bersihkan hold?',`${ids.length} reformer yang tidak dibayar akan dibuka lagi, booking-nya ditandai kedaluwarsa.`)){await api.clean(ids).catch(fail);$('#cleanMsg').textContent=`${ids.length} hold dibersihkan.`}};
+  if(await ask('Bersihkan hold?',`${ids.length} slot yang tidak dibayar akan dibuka lagi, booking-nya ditandai kedaluwarsa.`)){await api.clean(ids).catch(fail);$('#cleanMsg').textContent=`${ids.length} hold dibersihkan.`}};
 
 /* ===== dialog ===== */
 function ask(t,s,body=''){return new Promise(res=>{$('#dT').textContent=t;$('#dS').textContent=s;$('#dB').innerHTML=body;$('#dOk').hidden=false;const d=$('#dlg');d.returnValue='';d.showModal();d.addEventListener('close',()=>res(d.returnValue==='ok'),{once:true})})}

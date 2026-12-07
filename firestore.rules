@@ -1,0 +1,57 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    // GANTI dengan email akun admin (boleh lebih dari satu)
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email in ['EMAIL_ADMIN@gmail.com'];
+    }
+
+    // Jadwal kelas & pengaturan: semua orang boleh baca, hanya admin yang ubah
+    match /classes/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /config/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Penanda alat terisi (tanpa nama/nomor HP). 'av' = kode karakter Virtual Studio pilihan customer.
+    // Pengunjung hanya boleh MEMBUAT hold baru. Kalau dokumen sudah ada (reformer
+    // sudah diambil), create ditolak, jadi dua orang tidak bisa ambil reformer yang sama.
+    match /holds/{id} {
+      allow read: if true;
+      allow create: if isAdmin() || (
+        request.resource.data.keys().hasOnly(['classId','date','bed','av','status','createdAt'])
+        && (!('av' in request.resource.data) || (request.resource.data.av is string && request.resource.data.av.matches('^[fm][1-5][abc]h?$')))
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.bed is int
+        && request.resource.data.bed >= 1 && request.resource.data.bed <= 20
+        && id == request.resource.data.classId + '_b' + string(request.resource.data.bed)
+        && exists(/databases/$(db)/documents/classes/$(request.resource.data.classId))
+        && request.resource.data.date == get(/databases/$(db)/documents/classes/$(request.resource.data.classId)).data.date
+        && existsAfter(/databases/$(db)/documents/bookings/$(id))
+      );
+      allow update, delete: if isAdmin();
+    }
+
+    // Data booking lengkap (nama, nomor WA): hanya admin yang bisa baca.
+    match /bookings/{id} {
+      allow read, update, delete: if isAdmin();
+      allow create: if isAdmin() || (
+        request.resource.data.keys().hasOnly(['classId','date','start','className','bed','name','phone','av','status','source','createdAt'])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.source == 'web'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() >= 9 && request.resource.data.phone.size() <= 20
+        && existsAfter(/databases/$(db)/documents/holds/$(id))
+      );
+    }
+  }
+}
